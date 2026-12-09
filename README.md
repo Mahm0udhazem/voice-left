@@ -56,10 +56,12 @@ That writes `dist/extension`, which is the folder you load unpacked. The product
 - Chrome and Chromium browsers: works, this release.
 - Firefox: not yet. Firefox has no shipped way to capture a tab's audio, so the extension cannot get the audio to process. There is an open Mozilla bug for it.
 - Safari: no. Safari extensions cannot capture a tab's audio either.
-- Desktop program (processes a local video file, writes the result out): a Linux build exists as a
-  [prerelease](../../releases/tag/v0.1.0-desktop). It is unsigned, so the system will warn about it, and it
-  needs ffmpeg on the machine to read the video: it does not ship a decoder for H.264 or AAC, see
-  [docs/CODECS.md](docs/CODECS.md). Windows and macOS installers are built by CI and not released yet.
+- Desktop program (processes a local video file, writes the result out): Windows, macOS on Apple silicon
+  and Intel, and Linux, in the [latest release](../../releases/latest). It decodes the video with the decoder
+  built into the runtime the program is built on, so nothing has to be installed on the machine, and the
+  video is copied through without being re-encoded. The builds are unsigned, so the system warns about the
+  publisher the first time. The program checks this repository's release page and offers the newer version;
+  see [docs/CODECS.md](docs/CODECS.md) for how decoding works.
 
 ## Licence
 
