@@ -3,6 +3,8 @@
 let input = null, output = null, processed = null, brand = null, showingProcessed = true;
 
 const $ = (id) => document.getElementById(id);
+// Windows paths use backslashes, so never split on '/'.
+const baseName = (p) => String(p || '').split(/[\\/]/).pop();
 
 async function boot() {
   brand = await window.vl.brand();
@@ -66,16 +68,27 @@ $('tab-browser').onclick = () => {
 };
 $('open-release').onclick = () => window.vl.openExternal('https://github.com/Mahm0udhazem/voice-left/releases/latest');
 
-async function choose() {
-  const p = await window.vl.pickFile();
-  if (!p) return;
+async function setInput(p) {
   input = p;
   output = p.replace(/\.[^.]+$/, '') + ' - voice left.mp4';
-  $('drop').textContent = p.split('/').pop();
+  $('drop').textContent = baseName(p);
   $('go').disabled = false;
   $('status').textContent = '';
   $('player').classList.add('hidden');
   $('done-row').classList.add('hidden');
+  // Ask what is inside before the work starts. A file the engine cannot decode should be named
+  // now, not discovered after a wait.
+  const note = $('file-note');
+  let r = null;
+  try { r = await window.vl.probe(p); } catch { r = null; }
+  if (r && r.warning) { note.textContent = r.warning; note.classList.remove('hidden'); }
+  else { note.classList.add('hidden'); note.textContent = ''; }
+}
+
+async function choose() {
+  const p = await window.vl.pickFile();
+  if (!p) return;
+  await setInput(p);
 }
 $('drop').onclick = choose;
 $('drop').addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
@@ -84,10 +97,9 @@ $('drop').addEventListener('drop', async (e) => {
   e.preventDefault(); $('drop').classList.remove('over');
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
   if (!f) return;
-  input = window.vl.pathFor ? window.vl.pathFor(f) : f.path;
-  output = input.replace(/\.[^.]+$/, '') + ' - voice left.mp4';
-  $('drop').textContent = input.split('/').pop();
-  $('go').disabled = false;
+  const p = window.vl.pathFor ? window.vl.pathFor(f) : '';
+  if (!p) { $('status').textContent = 'That file could not be read from disk. Use the button to choose it instead.'; return; }
+  await setInput(p);
 });
 
 $('go').onclick = async () => {
@@ -110,7 +122,7 @@ $('go').onclick = async () => {
     // something missing from the machine. Never word it as an install step.
     const msg = String(e && e.message || e);
     console.log('process failed:', msg);
-    $('status').textContent = 'That file could not be opened. Nothing needs to be installed; an MP4 or a WebM will work.';
+    $('status').textContent = 'That file could not be opened. Nothing needs to be installed: an H.264 MP4 or a WebM will work.';
     $('go').disabled = false;
   }
 };
