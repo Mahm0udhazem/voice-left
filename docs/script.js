@@ -79,6 +79,30 @@
   }
 
   /* ---------------- the button demo ---------------- */
+  /* The two clips ship as base64 text, in two parts each, so the bytes are exactly
+     the files the pipeline produced. They are stitched back into a Blob here. */
+  function loadClip(name) {
+    var parts = ['assets/' + name + '.a.b64', 'assets/' + name + '.b.b64'];
+    return Promise.all(parts.map(function (u) { return fetch(u, { cache: 'force-cache' }); }))
+      .then(function (rs) {
+        if (!rs[0].ok || !rs[1].ok) throw new Error('clip missing');
+        return Promise.all(rs.map(function (r) { return r.text(); }));
+      })
+      .then(function (t) {
+        var b64 = (t[0] + t[1]).replace(/\s+/g, '');
+        var bin = atob(b64), n = bin.length, bytes = new Uint8Array(n);
+        for (var i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+      });
+  }
+
+  function clipReady(ok) {
+    var times = document.querySelectorAll('[data-time]');
+    var progs = document.querySelectorAll('[data-prog]');
+    for (var i = 0; i < times.length; i++) times[i].hidden = !ok;
+    for (var k = 0; k < progs.length; k++) progs[k].parentElement.hidden = !ok;
+  }
+
   var COPY = {
     en: { on: 'music on', off: 'music removed' },
     ar: { on: 'الموسيقى شغالة', off: 'الموسيقى اتشالت' }
@@ -134,13 +158,6 @@
       raf = started ? requestAnimationFrame(tick) : null;
     }
 
-    function noClip() {
-      if (timeEl) timeEl.hidden = true;
-      if (progEl) progEl.parentElement.hidden = true;
-    }
-    before.addEventListener('error', noClip);
-    after.addEventListener('error', noClip);
-    if (before.error) noClip();
 
     function start() {
       stopOthers(box);
@@ -195,6 +212,18 @@
       if (demos[i] && demos[i].box !== keep) demos[i].stop();
     }
   }
+
+  function attachClips() {
+    var jobs = [['demo-before', 'data-aud-before'], ['demo-after', 'data-aud-after']];
+    return Promise.all(jobs.map(function (job) {
+      return loadClip(job[0]).then(function (url) {
+        var els = document.querySelectorAll('[' + job[1] + ']');
+        for (var i = 0; i < els.length; i++) { els[i].src = url; els[i].load(); }
+      });
+    })).then(function () { clipReady(true); })
+       .catch(function () { clipReady(false); });
+  }
+  attachClips();
 
   function stopAllAudio() {
     for (var i = 0; i < demos.length; i++) if (demos[i]) demos[i].stop();
