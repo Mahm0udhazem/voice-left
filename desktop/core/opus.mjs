@@ -91,8 +91,12 @@ export function muxOpus({ videoPath, outputPath, opus, channels = 1 }) {
   // "Invalid NAL unit size (0 > 766)". Players infer the channel count without it. Adding it
   // safely means doing so before any sample is added, which is the next thing to solve.
   void dOps;
+  // Opus packets are 20 ms, so the audio comes out a little longer than the video. Stop at
+  // the video's own length instead of letting the file grow past it.
+  const limit = Math.floor((dts / v.timescale) * 48000);
   let t = 0;
   for (const p of opus) {
+    if (t >= limit) break;
     out.addSample(aT, p.data, { dts: t, cts: t, duration: p.duration, size: p.data.length, is_sync: true, timescale: 48000 });
     t += p.duration;
   }
