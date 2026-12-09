@@ -3,3 +3,4 @@ models/
 dist/
 *.zip
 node_modules/
+desktop/brand/
