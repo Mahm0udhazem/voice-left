@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import * as ort from 'onnxruntime-web';
+import { ort, kind } from './ort.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -47,10 +47,18 @@ async function loadWorklet(workletFile) {
 }
 
 async function makeSession(modelFile, stateFile) {
-  ort.env.wasm.numThreads = 1;
-  ort.env.wasm.simd = true;
-  if (!ort.env.wasm.wasmPaths) ort.env.wasm.wasmPaths = path.join(ROOT, 'vendor') + path.sep;
-  const sess = await ort.InferenceSession.create(modelFile, { executionProviders: ['wasm'] });
+  // The provider name is not the same on both runtimes: the native build has no wasm backend at
+  // all, and asking it for one is what produced "no available backend found" on the first run.
+  let opts;
+  if (kind === 'wasm') {
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.simd = true;
+    if (!ort.env.wasm.wasmPaths) ort.env.wasm.wasmPaths = path.join(ROOT, 'vendor') + path.sep;
+    opts = { executionProviders: ['wasm'] };
+  } else {
+    opts = { executionProviders: ['cpu'], intraOpNumThreads: 1, interOpNumThreads: 1 };
+  }
+  const sess = await ort.InferenceSession.create(modelFile, opts);
   const init = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
   const st = new Float32Array(init.state_size);
   st.set(init.erb_norm_init, 0);
@@ -66,7 +74,7 @@ async function makeSession(modelFile, stateFile) {
 export async function runModel(pcm, { onProgress = () => {}, shouldStop = () => false, modelDir, workletDir, vendorDir } = {}) {
   const models = modelDir || path.join(ROOT, 'models');
   const ext = workletDir || path.join(ROOT, 'extension');
-  if (vendorDir) ort.env.wasm.wasmPaths = path.join(vendorDir) + path.sep;
+  if (vendorDir && kind === 'wasm') ort.env.wasm.wasmPaths = path.join(vendorDir) + path.sep;
   const { proc, queue } = await loadWorklet(path.join(ext, 'worklet.js'));
   const { sess, state } = await makeSession(
     path.join(models, 'dpdfnet2_48khz_hr.onnx'),
