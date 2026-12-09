@@ -3,14 +3,15 @@
 //
 // The DSP is the same code the extension runs. worklet.js is loaded with the
 // AudioWorklet globals shimmed, so the STFT, the model loop and the overlap-add
-// are byte-identical to what the browser executes. Only the host differs: here
-// frames are pulled from ffmpeg instead of from a tab, and there is no clock to
-// keep up with, so a 20 s clip takes as long as the model takes.
+// are byte-identical to what the browser executes.
+//
+// Two ways in and out:
+//   runModel()      pure: mono 48 kHz Float32Array in, processed Float32Array out.
+//                   Used by the app's engine path, where Chromium decodes and encodes.
+//   processFile()   convenience for the command line and for tests: ffmpeg reads the
+//                   file and writes the result. Needs ffmpeg on PATH.
 //
 //   node desktop/core/process-file.mjs in.mp4 out.mp4
-//
-// Needs ffmpeg on PATH, onnxruntime-web in node_modules, and the two binary
-// trees (vendor/, models/) described in MODEL.md.
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +22,8 @@ import * as ort from 'onnxruntime-web';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const SR = 48000, QUANTUM = 128, BINS = 481;
+export const SR = 48000;
+const QUANTUM = 128, BINS = 481;
 
 function ffmpegPath() {
   return process.env.FFMPEG || 'ffmpeg';
@@ -56,7 +58,12 @@ async function makeSession(modelFile, stateFile) {
   return { sess, state: new ort.Tensor('float32', st, [init.state_size]) };
 }
 
-export async function processFile(input, output, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
+/**
+ * Run the model over mono 48 kHz audio and give the processed audio back.
+ * @param {Float32Array} pcm
+ * @returns {Promise<{pcm: Float32Array, seconds: number, wall: number, frames: number, modelMsPerFrame: number}>}
+ */
+export async function runModel(pcm, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
   const models = modelDir || path.join(ROOT, 'models');
   const ext = workletDir || path.join(ROOT, 'extension');
   if (vendorDir) ort.env.wasm.wasmPaths = path.join(vendorDir) + path.sep;
@@ -66,65 +73,77 @@ export async function processFile(input, output, { onProgress = () => {}, modelD
     path.join(models, 'dpdfnet_state_init.json'),
   );
 
-  const decode = spawn(ffmpegPath(), ['-v', 'error', '-i', input, '-map', '0:a:0',
-    '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
-  const encode = spawn(ffmpegPath(), ['-v', 'error', '-y', '-i', input, '-f', 'f32le',
-    '-ar', String(SR), '-ac', '1', '-i', '-', '-map', '0:v:0', '-map', '1:a:0',
-    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output],
-    { stdio: ['pipe', 'ignore', 'pipe'] });
-  let encodeErr = '';
-  encode.stderr.on('data', (d) => { encodeErr += d.toString(); });
-  const encodeDone = new Promise((res, rej) => encode.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg mux failed: ' + encodeErr.slice(0, 400))))));
-
-  let residual = Buffer.alloc(0);
-  let samples = 0, frames = 0, modelMs = 0, underruns = 0;
-  const t0 = Date.now();
+  const total = pcm.length + 40 * QUANTUM;                 // 40 quanta of silence to flush the tail
+  const out = new Float32Array(total);
   const L = new Float32Array(QUANTUM), R = new Float32Array(QUANTUM);
   const outL = new Float32Array(QUANTUM), outR = new Float32Array(QUANTUM);
+  let written = 0, frames = 0, modelMs = 0;
+  const t0 = Date.now();
 
   async function quantum() {
-    const out = [outL, outR];
-    proc.process([[L, R]], [out]);
+    const o = [outL, outR];
+    proc.process([[L, R]], [o]);
     while (queue.length) {
       const d = queue.shift();
       const spec = new Float32Array(BINS * 2);
       for (let i = 0; i < BINS; i++) { spec[2 * i] = d.re[i]; spec[2 * i + 1] = d.im[i]; }
       const ts = performance.now();
       const r = await sess.run({ spec: new ort.Tensor('float32', spec, [1, 1, BINS, 2]), state_in: state });
-      modelMs += performance.now() - ts; frames++;
+      modelMs += performance.now() - ts;
+      frames++;
       state.data.set(new Float32Array(r.state_out.data));   // ORT reuses its output buffers
-      const o = r.spec_e.data;
+      const src = r.spec_e.data;
       const re = new Float32Array(BINS), im = new Float32Array(BINS);
-      for (let i = 0; i < BINS; i++) { re[i] = o[2 * i]; im[i] = o[2 * i + 1]; }
+      for (let i = 0; i < BINS; i++) { re[i] = src[2 * i]; im[i] = src[2 * i + 1]; }
       proc.port.onmessage({ data: { seq: d.seq, re, im } });
     }
-    // the model is single channel and the worklet writes the same signal to both
-    // outputs, so the muxed track is mono: writing both would double the duration
-    const buf = Buffer.alloc(QUANTUM * 4);
-    for (let i = 0; i < QUANTUM; i++) buf.writeFloatLE(outL[i], i * 4);
-    if (!encode.stdin.write(buf)) await new Promise((r) => encode.stdin.once('drain', r));
+    out.set(outL.subarray(0, Math.min(QUANTUM, total - written)), written);
+    written += QUANTUM;
     globalThis.currentTime += QUANTUM / SR;
-    samples += QUANTUM;
-    if (samples % (SR * 5) < QUANTUM) onProgress(samples / SR);
+    if (written % (SR * 5) < QUANTUM) onProgress(written / SR);
   }
 
-  for await (const chunk of decode.stdout) {
-    residual = Buffer.concat([residual, chunk]);
-    let off = 0;
-    while (residual.length - off >= QUANTUM * 4) {
-      for (let i = 0; i < QUANTUM; i++) { const v = residual.readFloatLE(off + i * 4); L[i] = v; R[i] = v; }
-      off += QUANTUM * 4;
-      await quantum();
-    }
-    residual = residual.subarray(off);
+  for (let off = 0; off < pcm.length; off += QUANTUM) {
+    for (let i = 0; i < QUANTUM; i++) { const v = off + i < pcm.length ? pcm[off + i] : 0; L[i] = v; R[i] = v; }
+    await quantum();
   }
-  // flush the tail with silence so the last frames come out
   for (let k = 0; k < 40; k++) { L.fill(0); R.fill(0); await quantum(); }
-  encode.stdin.end();
-  await encodeDone;
+
   const wall = (Date.now() - t0) / 1000;
-  return { seconds: samples / SR, wall, modelMsPerFrame: modelMs / Math.max(1, frames), frames,
-           realtime: wall / (samples / SR) };
+  return {
+    pcm: out.subarray(0, Math.min(written, total)),
+    seconds: pcm.length / SR, wall, frames,
+    modelMsPerFrame: modelMs / Math.max(1, frames),
+  };
+}
+
+/** ffmpeg reads the file, ffmpeg writes the result. The command-line path. */
+export async function processFile(input, output, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
+  const chunks = [];
+  const decode = spawn(ffmpegPath(), ['-v', 'error', '-i', input, '-map', '0:a:0',
+    '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let decodeErr = '';
+  decode.stderr.on('data', (d) => { decodeErr += d.toString(); });
+  // Attach the close handler before reading: a 20 s clip is 3.8 MB, far more than a pipe
+  // buffer, so waiting for the process to exit before draining its stdout deadlocks.
+  const decoded = new Promise((res, rej) => decode.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg could not read the audio: ' + decodeErr.slice(0, 300))))));
+  for await (const c of decode.stdout) chunks.push(c);
+  await decoded;
+  const buf = Buffer.concat(chunks);
+  const pcm = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+
+  const r = await runModel(pcm, { onProgress, modelDir, workletDir, vendorDir });
+
+  const encode = spawn(ffmpegPath(), ['-v', 'error', '-y', '-i', input, '-f', 'f32le',
+    '-ar', String(SR), '-ac', '1', '-i', '-', '-map', '0:v:0', '-map', '1:a:0',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output],
+    { stdio: ['pipe', 'ignore', 'pipe'] });
+  let encodeErr = '';
+  encode.stderr.on('data', (d) => { encodeErr += d.toString(); });
+  const done = new Promise((res, rej) => encode.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg mux failed: ' + encodeErr.slice(0, 400))))));
+  encode.stdin.end(Buffer.from(r.pcm.buffer, r.pcm.byteOffset, r.pcm.byteLength));
+  await done;
+  return { seconds: r.seconds, wall: r.wall + 0, modelMsPerFrame: r.modelMsPerFrame, frames: r.frames, realtime: r.wall / r.seconds };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
