@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('vl', {
   reveal: (p) => ipcRenderer.invoke('reveal', p),
   openExternal: (u) => ipcRenderer.invoke('open-external', u),
   brand: () => ipcRenderer.invoke('brand'),
+  codecs: () => ipcRenderer.invoke('codecs'),
   checkUpdate: () => ipcRenderer.invoke('check-update'),
   downloadUpdate: (u) => ipcRenderer.invoke('download-update', u),
   onProgress: (f) => ipcRenderer.on('progress', (_e, s) => f(s)),
