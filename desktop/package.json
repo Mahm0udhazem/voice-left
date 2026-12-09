@@ -19,37 +19,22 @@
     "onnxruntime-web": "^1.31.1"
   },
   "build": {
-    "asarUnpack": [
-      "**/node_modules/onnxruntime-node/bin/**"
+    "appId": "com.voiceleft.app",
+    "productName": "Voice Left",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "updater.js",
+      "core/**",
+      "renderer/**",
+      "brand/**",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/DirectML.dll",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/dxcompiler.dll",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_cuda.so",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_tensorrt.so",
+      "!**/node_modules/onnxruntime-web/dist/*.wasm",
+      "!**/node_modules/onnxruntime-web/dist/*.map"
     ],
-    "win": {
-      "files": [
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/DirectML.dll",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/dxcompiler.dll",
-        "!**/node_modules/onnxruntime-web/dist/*.wasm",
-        "!**/node_modules/onnxruntime-web/dist/*.map"
-      ],
-      "icon": "../brand/icon.ico"
-    },
-    "mac": {
-      "files": [
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}/**",
-        "!**/node_modules/onnxruntime-web/dist/*.wasm",
-        "!**/node_modules/onnxruntime-web/dist/*.map"
-      ],
-      "icon": "../brand/icon.icns"
-    },
-    "linux": {
-      "files": [
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/{win32,darwin}/**",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_cuda.so",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_tensorrt.so",
-        "!**/node_modules/onnxruntime-web/dist/*.wasm",
-        "!**/node_modules/onnxruntime-web/dist/*.map"
-      ],
-      "icon": "../brand/icons"
-    },
     "extraResources": [
       {
         "from": "../models",
@@ -63,6 +48,60 @@
         "from": "../extension",
         "to": "extension"
       }
+    ],
+    "directories": {
+      "output": "../dist/desktop",
+      "buildResources": "../brand"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "../brand/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../brand/icon.icns",
+      "category": "public.app-category.video",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "../brand/icons/icon512.png",
+      "category": "AudioVideo"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Mahm0udhazem",
+        "repo": "voice-left"
+      }
+    ],
+    "artifactName": "voice-left-${version}-${os}-${arch}.${ext}",
+    "asarUnpack": [
+      "**/node_modules/onnxruntime-node/bin/**"
     ]
   },
   "author": "Mahmoud hazem"
