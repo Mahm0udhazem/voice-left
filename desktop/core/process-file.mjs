@@ -121,7 +121,7 @@ export async function runModel(pcm, { onProgress = () => {}, modelDir, workletDi
 export async function processFile(input, output, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
   const chunks = [];
   const decode = spawn(ffmpegPath(), ['-v', 'error', '-i', input, '-map', '0:a:0',
-    '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let decodeErr = '';
   decode.stderr.on('data', (d) => { decodeErr += d.toString(); });
   // Attach the close handler before reading: a 20 s clip is 3.8 MB, far more than a pipe
@@ -137,7 +137,7 @@ export async function processFile(input, output, { onProgress = () => {}, modelD
   const encode = spawn(ffmpegPath(), ['-v', 'error', '-y', '-i', input, '-f', 'f32le',
     '-ar', String(SR), '-ac', '1', '-i', '-', '-map', '0:v:0', '-map', '1:a:0',
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output],
-    { stdio: ['pipe', 'ignore', 'pipe'] });
+    { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
   let encodeErr = '';
   encode.stderr.on('data', (d) => { encodeErr += d.toString(); });
   const done = new Promise((res, rej) => encode.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg mux failed: ' + encodeErr.slice(0, 400))))));
