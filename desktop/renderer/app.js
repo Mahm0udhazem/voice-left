@@ -14,6 +14,10 @@ async function boot() {
   $('mark').src = '../brand/icons/icon128.png';
   $('btn-img').src = '../brand/button-on@3x.png';
   document.title = brand.name;
+  // Before anything else: can this copy of the program actually do the job? A missing model, a
+  // missing worklet or an engine that will not open the model are all things the user can do
+  // nothing about, and they must be said plainly on screen rather than discovered after a wait.
+  await preflight();
   const c = await window.vl.codecs();
   const note = document.getElementById('codec-note');
   // One quiet line saying what the program does: it decodes the video itself, nothing to install.
@@ -21,6 +25,36 @@ async function boot() {
   // No ffmpeg is no longer a reason to stop: the engine inside the app decodes and encodes.
   if (!c.ok) { note.style.borderColor = '#3a3a4a'; }
   checkForUpdate();
+}
+
+// The refusal. If the model, the worklet or the engine is not usable, the window says so in words
+// and will not take a file: better a program that says it is broken than one that quietly hands
+// back the original audio and looks like it worked.
+async function preflight() {
+  let r = null;
+  try { r = await window.vl.selfCheck(); } catch (e) { r = { ok: false, problems: [String(e && e.message || e)] }; }
+  const bar = $('fault');
+  if (!r || r.ok) { bar.classList.add('hidden'); return true; }
+  const esc = (s) => String(s).replace(/[<>&]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch]));
+  const lines = (r.problems && r.problems.length ? r.problems : ['The audio engine did not start.'])
+    .map((p) => `<li>${esc(p)}</li>`)
+    .join('');
+  // No absolute paths in the sentence: on someone else's machine they are noise, and a raw build
+  // path in a red banner reads like a developer build leaked. The paths sit in Details, collapsed.
+  const det = (r.details && r.details.length)
+    ? `<details><summary>Details</summary><pre>${r.details.map(esc).join('\n')}</pre></details>`
+    : '';
+  bar.innerHTML = `<b>This copy cannot remove music yet, so it will not take a file.</b>`
+    + `<span>Something it needs is missing or will not open. Reinstalling the program is the fix; nothing you do here will change it.</span>`
+    + `<ul>${lines}</ul>${det}`;
+  bar.classList.remove('hidden');
+  // Take the controls away rather than leaving a button that cannot work.
+  const drop = $('drop');
+  drop.textContent = 'Unavailable until the problem above is fixed';
+  drop.style.pointerEvents = 'none';
+  drop.style.opacity = '.5';
+  $('go').disabled = true;
+  return false;
 }
 
 // Updates come from the GitHub release page itself, so there is no update server to run.
