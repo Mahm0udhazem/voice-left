@@ -5,6 +5,11 @@
 let ctx = null, captureNode = null, enhanceNode = null, stream = null;
 let sess = null, stateTensor = null, queue = [], busy = false;
 let lastStats = null;
+// How deep the playout buffer has to be is decided from the machine's own speed, once, in the
+// first second of audio. After that the worklet runs a fixed schedule: the depth never grows
+// under load, because growing it mid-stream is exactly how the sound slides off the picture.
+const QUEUE_MAX = 24;            // frames of backlog tolerated before the oldest are dropped
+let inferMs = [], depthSent = false, droppedBacklog = 0, playhead = -1, lastForward = 0;
 
 const BINS = 481;
 
@@ -31,6 +36,7 @@ async function pump() {
   try {
     while (queue.length) {
       const d = queue.shift();
+      const t0 = performance.now();
       const spec = new Float32Array(BINS * 2);
       for (let i = 0; i < BINS; i++) { spec[2 * i] = d.re[i]; spec[2 * i + 1] = d.im[i]; }
       const inSpec = new ort.Tensor('float32', spec, [1, 1, BINS, 2]);
@@ -41,6 +47,16 @@ async function pump() {
       const re = new Float32Array(BINS), im = new Float32Array(BINS);
       for (let i = 0; i < BINS; i++) { re[i] = o[2 * i]; im[i] = o[2 * i + 1]; }
       enhanceNode.port.postMessage({ seq: d.seq, re, im }, [re.buffer, im.buffer]);
+      // measure, then tell the worklet once how far ahead of the playhead to run
+      inferMs.push(performance.now() - t0);
+      if (!depthSent && inferMs.length >= 40) {
+        depthSent = true;
+        const sorted = inferMs.slice().sort((a, b) => a - b);
+        const p95 = sorted[Math.floor(sorted.length * 0.95)] || sorted[sorted.length - 1];
+        const depth = Math.max(4, Math.min(40, Math.ceil((p95 * 2.5) / 10) + 4));
+        window.__depth = { p95, depth };
+        enhanceNode.port.postMessage({ depth });
+      }
     }
   } catch (e) {
     window.__error = String(e);
@@ -51,6 +67,7 @@ async function pump() {
 
 async function start(streamId) {
   stop();
+  inferMs = []; depthSent = false; droppedBacklog = 0; playhead = -1; lastForward = 0;
   ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
   // an offscreen document's context can start suspended; without this the
   // pipeline runs and plays nothing
@@ -68,8 +85,28 @@ async function start(streamId) {
   });
   enhanceNode.port.onmessage = (e) => {
     const d = e.data;
-    if (d && d.stats) { lastStats = d.stats; window.__stats = d.stats; return; }
-    if (d && d.re) { queue.push(d); pump(); }
+    if (d && d.stats) {
+      const sorted = inferMs.length > 30 ? inferMs.slice(-200).sort((a, b) => a - b) : [];
+      lastStats = { ...d.stats, modelMs: sorted.length ? +sorted[Math.floor(sorted.length * 0.5)].toFixed(1) : null,
+                    modelP95: sorted.length ? +sorted[Math.floor(sorted.length * 0.95)].toFixed(1) : null };
+      window.__stats = lastStats;
+      if (typeof d.stats.playhead === 'number') playhead = d.stats.playhead;
+      // forward to the service worker, twice a second at most, so the toolbar tooltip can show
+      // the machine's own numbers
+      const nowMs = Date.now();
+      if (nowMs - lastForward > 2000) {
+        lastForward = nowMs;
+        try { chrome.runtime.sendMessage({ target: 'worker', type: 'stats', payload: lastStats }); } catch {}
+      }
+      return;
+    }
+    if (d && d.re) {
+      // A backlog that only grows is latency that only grows. Past the cap the oldest frames
+      // are dropped, because they would be played late anyway.
+      queue.push(d);
+      while (queue.length > QUEUE_MAX) { queue.shift(); droppedBacklog++; }
+      pump();
+    }
   };
   src.connect(enhanceNode);
   enhanceNode.connect(ctx.destination);
