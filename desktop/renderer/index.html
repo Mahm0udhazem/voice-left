@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Left</title>
+<style>
+  :root {
+    --bg: #12121a; --panel: #1b1b26; --line: #2b2b3a; --ink: #ececf4;
+    --dim: #9a9ab0; --violet: #7a5cfa; --good: #4ad295;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  header { display: flex; align-items: center; gap: 12px; padding: 18px 24px 0; }
+  header img { width: 32px; height: 32px; border-radius: 8px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  header .tag { color: var(--dim); font-size: 13px; }
+  nav { display: flex; gap: 4px; padding: 18px 24px 0; }
+  nav button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 14px;
+               padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  nav button.on { background: var(--panel); color: var(--ink); }
+  main { padding: 18px 24px 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center;
+          color: var(--dim); cursor: pointer; }
+  .drop.over { border-color: var(--violet); color: var(--ink); }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button.primary { background: var(--violet); color: white; border: 0; border-radius: 9px;
+                   padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: none; border: 1px solid var(--line); color: var(--ink);
+                 border-radius: 9px; padding: 9px 14px; font: inherit; cursor: pointer; }
+  .bar { height: 6px; background: #262634; border-radius: 4px; overflow: hidden; margin-top: 14px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--violet); transition: width .2s; }
+  .muted { color: var(--dim); font-size: 13px; }
+  /* the player and the in-video button */
+  .player { position: relative; margin-top: 16px; border-radius: 12px; overflow: hidden; background: #000; }
+  .player video { display: block; width: 100%; }
+  .vl-btn { position: absolute; top: 14px; right: 14px; display: flex; align-items: center;
+            border: 0; background: none; padding: 0; cursor: pointer; }
+  /* dark scrim so the button survives a bright frame, as the designer drew it */
+  .vl-btn::before { content: ""; position: absolute; inset: -10px -12px; border-radius: 999px;
+                    background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  .vl-btn img { position: relative; height: 40px; width: auto; display: block; }
+  .badge { position: relative; margin-left: 10px; font-size: 12px; color: var(--good); }
+  ul.steps { margin: 10px 0 0; padding-left: 18px; color: var(--dim); }
+  ul.steps li { margin: 6px 0; }
+  code { background: #262634; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  a { color: var(--violet); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <img id="mark" alt="">
+  <div>
+    <h1 id="name">Voice Left</h1>
+    <div class="tag" id="tagline"></div>
+  </div>
+</header>
+
+<nav>
+  <button id="tab-files" class="on">Files</button>
+  <button id="tab-browser">Browser</button>
+</nav>
+
+<main>
+  <section id="pane-files">
+    <div class="card">
+      <div class="drop" id="drop">Drop a video here, or click to choose one</div>
+      <div class="row">
+        <button class="primary" id="go" disabled>Remove the music</button>
+        <span class="muted" id="status"></span>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="row hidden" id="done-row">
+        <button class="ghost" id="reveal">Show the file</button>
+        <span class="muted" id="done"></span>
+      </div>
+    </div>
+    <div class="player hidden" id="player">
+      <video id="video" controls playsinline></video>
+      <button class="vl-btn" id="toggle" title="">
+        <img id="btn-img" alt="">
+      </button>
+      <span class="badge hidden" id="badge">Music removed</span>
+    </div>
+  </section>
+
+  <section id="pane-browser" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:16px">The browser extension</h2>
+      <p class="muted" style="margin:0">
+        Voice Left also comes as a browser extension, for videos you are watching rather than files you
+        have. It is the same model and the same result, on the page you are already on. This program
+        does not need it, and it does not need this program.
+      </p>
+      <ul class="steps">
+        <li>Download the extension zip from the release page.</li>
+        <li>Unzip it, open <code>chrome://extensions</code>, turn on Developer mode.</li>
+        <li>Click Load unpacked and pick the folder.</li>
+        <li>Click the Voice Left button in the toolbar while a video plays.</li>
+      </ul>
+      <div class="row">
+        <button class="ghost" id="open-release">Open the release page</button>
+      </div>
+      <p class="muted" style="margin-top:14px">
+        Firefox and Safari cannot hand a tab's audio to an extension, so the extension is Chrome and
+        Chromium browsers only for now.
+      </p>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
