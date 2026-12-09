@@ -50,3 +50,43 @@ setting.
   without the patent-encumbered codecs looks exactly like this.
 
 `--process` prints the same sentence and exits 1, so a batch run fails loudly.
+
+## Measured, 9 December: the engine can decode, we do not need ffmpeg to read
+
+Inside the packaged app, with no ffmpeg call anywhere:
+
+- the audio track of an H.264 MP4 decoded to PCM in 47 ms for 20.00 s of audio, peak 0.33
+- `canPlayType` reports H.264 and AAC as playable ("probably")
+- WebCodecs: AAC decode yes, Opus decode yes, Opus encode yes, VP9 encode yes, AAC encode no
+- MediaRecorder can write WebM with VP9 and Opus
+
+So the "install ffmpeg" requirement comes from this program's own file pipeline, not from
+the machine. The plan that follows from that measurement replaces the native-decoder idea:
+
+1. demux the container ourselves (mp4box.js), keeping the video samples untouched
+2. decode the audio with the engine
+3. encode the processed audio as Opus, which is royalty-free
+4. mux the original video samples with the new Opus track
+
+## Where the mux stands
+
+Tested in Node against mp4box.js 0.5.3 with a 20 s 640x360 H.264 + AAC file:
+
+- demux works: 500 video samples (avc1.64001e, timescale 12800), 863 audio samples
+- a new MP4 written with the video samples copied and the avcC carried over reads back as
+  h264, 20.000 s, so the video path is sound
+- mp4box.js cannot write an Opus track. `addTrack({codec:'opus'})` returns a track id but the
+  track comes out as a second video track, and the sample entry is wrong. The library has no
+  Opus sample entry.
+
+What that leaves, in order of preference:
+
+- write the Opus sample entry and its `dOps` box ourselves and hand mp4box the box, which is
+  small and keeps MP4 output that players already open
+- or write WebM (VP9 + Opus) and re-encode the video, which costs quality and time and is
+  worse for a 20 s clip than it sounds
+- or ship the processed audio as a separate .opus/.m4a file next to the untouched video, the
+  least useful of the three for someone who wants one file back
+
+AAC encoding is not available in the engine, so an MP4 with AAC audio means shipping an
+encoder, which is the thing this project decided not to do.
