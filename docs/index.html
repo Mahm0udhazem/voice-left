@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Left — takes the music out of a video, keeps the voices</title>
+<meta name="description" content="A Chrome extension that removes the music from a video and keeps the voices, on your own machine. 111 ms of added delay, no network requests at all. Open source, MIT.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Voice Left">
+<meta property="og:description" content="Takes the music out of a video and keeps the voices, on your own machine.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080e">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAIRElEQVR4nM1aS2xU1xn+/nPua8ZArQgcRaaJE9KEhyk1Bhy1pEAhiyiLLFoHFLVSuuomXXRTuqjkWqhq0kjtNpXaShUNqmpl0S5Q1YZHeChgwE5iDHYw4Ji6hkAwtbFn7uOcv4tz7zC274znYVF+aWRr5t5z/u8///e/7iUUSWfnX2VPz2sKAH6+N78OlnwdhN1a63UEbmQ8NGEAk0Q0LEgeDnV46K1DmWsA0NXForubdHIhPVCeZU8PqZ903ntsmdvwCwb/0JL2Mq0BpSMwq4enPgAiCSksSAFEKppk6D/N+LkDv+1pvJvoWgCQfLF/3/02x3J7XMdak/NDaFYKDCICAUTlt1xqYWYGg8CCLJlxLfhBdNWP8q/++i/LBxOdKTmS/a/d32Q7zikp7GVBmA+JYD18pUsJMzMi1/ZszdFEqNWeX73nXerqYkFdXSwwihVRGPRbltMShPmIiKz/t8ppwsyRa3tWGAWjlu20oQVTorubdBD6B7Ke0+KHubLKEwFCmg+JpVOMRNG6Zc6ciCw/zIdZz2kJQv9Adzdp+tn3c89KTRdBwmbWhCJiF4sQQBgAQR5gMKRF8DIA1xmaiIB8DlARg0BwPMB2AK1L3sJEgsE6VIJbLYrwhuO6rh/mVSm7kgByM0BTM2HDVgE3C4wOMYb7NWw3vqtaIASwNgZZ2ybQspbgzwKD5zS+GGd4Deb3tDuZlXZtz837+TcsCLykNJhNtFkgIla+7UWB7/7Ihpd98NuF4wo970aQtVCdjZX3/dhC+05Z+Hr394D3fxei/6RGpiH9JJhBSoMh8JIAY63SYRwq50El4zarmgl73zTKKwXo+NO+U+JbL0vkZoz/VipCALlZYPvLEu07ZWE9pQAvC+x908aqZkIYpHOCCKR0SGCsFYLECmaNtEtJAH6esfEFAcs2G8gisrEGXnxFomE5oKLKATADtg1s2SWNm8TBQUqzh2UDG18Q8PNcyqmJWUOQWCG4AudNyFqMMFm4cSVh3RYBP2csu5gYowBPPU9oWk1G+aL7KAboeouvxWCU35IBaRGuXWYQLaR4An3bLgkSlfGYyJzW1l0SQiwkKglzzdgVhpS06KJlAWhtrD/cr3HtkgbRXFIJYay1plXgyWcJQX6xOA5EAfBYE9DaIQsKJ8JsrvnyJmNkQMP1yobTxQEkG6gIOPNPU8zN14+1uWbzDmlIV2bFxH1aO2QhwhQDTnJK71GF2fuAqKAeWBSAjiPDUL/GvTuGVMXJK1G4bbtE40ogCkufglaA4wEde9JDlhBA4AOfnDbWL5EHqgMAANICpu8BFz40p1C8cOJWDSuAjR0Sfi79FERs/WfWCzzxFIF5Lnl1XK0PXVD4YpxhO5Vl+YoAsAYcF+g/paGi0jG/Y48wG5ewnFbAlp2isGaxJKB7j+qKolkilQFgA2BilDHUrwvKFBaJ3ar5GYGn19GCU0gSYlMzoXVbTN4iIyRcmPjckNfLLE7eqgAUK3L2g5jM80NqvOG23RJKLcwZfh7Y9E0BJ44saTQ5f1zBz88Ft2QAtAbcDHDlU1NsJZm4WEkA2LBVYuUTc8uAJBC074itX7RuwgU/Bwx8pOFmKiNv1QAA4/v5WeDc0ZjMRb8lZHYzQNt2YSwpHij3ta8LNK025J0T+2NlP/1I4c7NyslbEwDWJsV/fFoVSoc5ITX+275DIpONeULmmiR0liLv+eMKUlbfX1QHgE2z8eVN4GJvSkiNATWtJjz3DXMKUQA8/lXCc5vMViKFvOPXNEaHuGr3qRpAIlICvUfKk3nrLgkik5g2f1uaLqvEZObsB3rRLF5Kqr4l8fPRIca/R1Lqo9jCazcLPL6a4LgPYv/8ukcIYGYKGDirarJ+TQASRcIAOHMkfUetTPZe125axcaVZGqm4ronIe8ZhXt3TA9QS39dEwCOT+FSr8LMVAqZ41W3fkdiT6eVWhJTXEqfO6pg27VZH6gVABuLTd4B+k+l10eAybxrNghgXi+RkPf6kMaNEYbj1T7dqHm6w9pEpL4PVaGkXnANl1fs3DEFFdU3Y6odAJvSeGyEcfXiQjIDxsrzS+uEvFN3GZfOxXVPHXPjuuZrBHMSvcfSm500SVyt76TC1CQg7Xo0qBNAElIvn9eYvL2w2UndUBqL95/UZUvvSqXuCae0gPtT6c3OfElc7Oqgxvj1+sibSN0Akman74RGFJYfcCUuduZfMfHr3RxLASBudm7dYAz1xc1O+jgQJIDJ24zhj6trWsrJkg3J5zQ7KaYtkPdEnPyW6AmEWIqDTMh8dVDj9n/iZmeeb5MwlWnfCQ3HrZ+88aoQAE8SSdRLp2Rge2NkYc+sInMqw59oTIyxAVDXbsyxzpMCwGdSWOaBWj1LwgxsT/9DxSNJY2XW5n8wcOT9CFZ6aVSl+mApLAbwmWDGYSlARHUCiLu1z4cZB38T4u4tkxdIAHdvme/GrnDFA6tyQgSWAsSMw7T/B7NPSiUGiWSWOar7cSoJID8DZJcDzU+bGDF+XWN2GuWeulQhzEQWM6sZJXWrePtgdoyZf591LcGMKqb8JZbXQKbBjBhHBjRGBkx+yCyJ8gAzoqxrCdbq3bcPZseoq4uFf+W/X5HI9Nm20+IHS/SYtegsmVG/4wPQrCPPyVhBGFwJvan20eljswIA3jrUOKmJX9E6mnBtz2LmsO4kzw9IXL/yzMwcek7G0jqaiBS/+s4fV02vX9/Jc141+Om+6Q2u5f3Nta01ueDRe9UgCKLL+SjfOedVg+TyR/llj1BFdwn4Q37q3oF3/r5qesHLHokUv8ryKL1uoxG+98s/Z67P1xEA/gdWvDpocbK2gwAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAaIElEQVR4nO1daZBdxXX+Tvdd3nvaR0iIRQK0gYQFAqEdGBYJOXbFS+yRcRxXKsHGZZM4FZcJOClqmBiDC8eOtyQ2ZTmulBPbGqfiJSba8SAkjYSEFpAAIRAIkBDSoHXee3fpPvnR976RxEiM3r1vG89X1TV6o3n39nJu93dOf30uISFaWlgCQHs7qfh3rZ/Ojwu0PQPQc1hjGkFPANEIZh6V9H79HcyshRCHwNTFwGtSiq1aq00gd9PD/0kH4r/rrd/LAZX7xdZWFg8+CCYiBoD7/6ww0db2BzTUh5h5hpTucCEAZkBrDWYNzWGSuv7BQJAFIgkhCESA1gyl/C4i2iaE/I1G8Nuv/TS7FzDjAABtbaTLuVcZBsC0tAVicWR5X/lU4XYJ67PM6iOu47paA0EYQmmfiUgzg2DaAcQ/BvAeYGYmBhhEYGYIKWyyLQtCAJ7vFYjkbzgMvvu1X+TWA8DSFpaL26EB80D2Fec1IC0tLOMp5+8/6c8SAv8ohL1IEOAHHjR0SOaaYmCw0wYzAM0AC5KWYzsIlQKg/0eHePjhnzubgdPHqC/o8yC1NrPV1kHhX7//8NBhTUMeAtE9lrRF0S9oEJgGBr2KYGZAAxAZO0uBCkMA3/NPHG39xm9GnYjHqi9X6tOAtTY/YbV13Bp+eXF+vuvYSxzLurLgFRiABkgmaMkAkoK1ApHIuVny/GCXF4Z3/9PS3Lq+GsF7GEDPev+VOwv3CGl9myAtPyyEgshKqw0DSA7NOnTtQZbmMNQ6/KtHfpb9YV94gTj7JXsG//47ux91ncz3lQqkH+b1wODXHwQJyw/zSulQunbmB/ff2f3I4nZSS1sgAD7rg342A6DWZsjF7aTuu7P7mzk3d2/BL4QMhiBxDqMZQC1BIMmsUfALYc7N3X/fnd3fXNxOqrUZEmeZ7XsdzNZmlm0dFN6/+MSjg9zcl/JeISCwpAGSV/cgEBFY5r1CMMjNfem+xd2PtHVQ2NrMvXK1dw1oTB7uXdz9hUGZ3L8U/WLA0NbA4DcWGMwEEWacjN3t5T/3jV8Meqw3YnjaoMY+5N8tPjbHtnNPKR1CayWIxMDgNyCYNQthaSkEgqBw46NLh3WeGScoDSyD6cFWEHYh58nCNimcCUFY0DSw5jc0NGvtWFmhtP+yq7LTMRX5B9vAFHkGpcFd3ALR1kY6T92PZJzshCAshAOD3/gQJEQQFsKMk52Qp+5H2tpIL27pGXcCeqb+exefvN6W9mbFSoNZIMFm0QDqCgwiLUkKhMH1D7cP3haPuQCAqVPBAEDAN6R0iFlFHwfQT0DMClI6FBAeBU4ZcxMtInXf4vzNlu12BGFRARgI7/ZDMLN27KwIQm/+o7/IrV/awtJqj/5Ts/6iIMHMzEQUbT5VESUvkwGGmX+qXIWKIW4LxR9Qq/7VggSxVl8CsL49rs19nyhcDvCLzLDNJlP1pn8RM424P6J/M1e/jyoFoqj/e2mnLkvGUS6YyQQFPYt48td+kXvdAkCs9YeymZyT906GhOrE+YUwjS/kGSrsmQCYzf/ZLsF2ANaNawhEAAkg8IHAY2h9ejulBbgZKvVFNWqkocKcOziTL578EwDftQAwoD6iNYOq8OTHHdB9gpEdRLhyuoVxEwUuuFhASuD4Ecb+vRqv7FI4/JaGmyFYdrWflOQQAggDwCsyLhgjMH6qhYuvEBg6gqAUcHi/xr49Gq++oNB9gpEbbDqm0sZOAGkNJvCHAXyH/ral+xIJ/bwU9hDNAVdS1CEEoEIgCIDZt1u45cM2LhrXe6ghf4KxuSPEql8GOPaORm6w6bhGgJRA/iRjWJPAgo/buKHZQm5I7916YJ/G738dYOPqELZtZoXKGjuzIJuUDk4oiCn05cXHP2bL3C8DVdAEqljghwgIQ8C2gU9+0cW1c62oOmaaP/2PI24A4J23Nf7rOx5271DIDSHoOjcCIY3xTr5G4k//xkXTaNMQrfEuUkunaKi2bwjxs+96CALAsio7EzBY2zIrApX/uCCmWYIkiJlLzCvlQmBoxRCCcfcDGVw714JW5r+JTKedViI1sVJA02iBz7VmMGmaROGkuUal6pm0CMEonGRMmibxudYMmkYLKNXDa85sZ+xsaQVcO9fC3Q9kIITpK0Ll6knMbMacZgkGT+MKLzxEQDHP+OhdLsZPlVBhTwec6ztSmifHdgh//uUMhg4nhH59Kg+JgNAHhg43dbUdgtamDe/VTiHN0jh+qsRH73JRzHPF28jMYPA0AdBEzQFwTnVQ+RACKOaBSddYmLfIhlZmnTuf72sFDG0iLLrTgVfgCi5U5YME4BUYi+50MLTJLFXns5MiLdPOeYtsTLrGQjF/ft8/Twgz5jRRAGjSXMGFlQClGDd90C7/EtGSMPNWCyPHCAR1NgsQGVdv5EUCM2+1zNKWYPBu+qANpbiiPlk05k3GALQCwxzxSbOAjCs0tElg0jQTXS6nY+K10s0SptxgwSswINKta6J2Rk//ldMl3CyVuM15tzPqm0nTJIY2CYQBAKpEnYm07jGAij5LYQCMvJAweFg6Z4Nm327BigJE9QLWgOUAcxeWP8sBPX0zeBhh5IVkDKCyIKuS/gYRoBVj8FBj2qzLnxpjz+CyyRKXT5bY+4KCm629IZi1H7j8KonLrpQlxl8u4j4aPBTQSoNAFXUJq0Kn0grgcBRKnbPQhgoqz5T7AiIgDBizb7PMUpWSQVYr6FVRAzDxbsKRwwytkhEjoOf7186z0HShqLlLGLt+Iy8UuO4m+7Q6ln3NyOs5cpghrco+/QAgKkmONAPSBroOahw6YB6NJE+IWVKA7CDCdTdaKNaYDEIAxQLjmrkWsoOM65fEIOO+OXRAo+ughrSj06AVbEPFlwAhgUI3Y9s6w2gSW3TUwbMXOHCyVNNNItaAkyHMiclfwtko7put6wIUuhmiCrKcihsAa+O+rVsemFCuTGYEQphrXny5wMSrJbw8VzJgcs56FPOMie+TuHS8BOuE5I/Nw1LMMzasCOBmqCoEV1Q6Ps6aYduMw/sVtm+IZoGEDYsNyEQWo8ms2rF/MHTImH27fVqdym5T1Cfb1gc49KaC7Zi+q/j+RbJq97V1gGURNq0xBpCUKMVT49UzLVx4qUDgVZcMEgGBB4y6ROB9s0xcOy2Cu2l1AMuKoj9VQEVJYFyUBpwc8PLOEK++qKK8N8kqrhXguIQbbnFQjPYHqtEWhhmsYpEx42YbmVxy8hcrhfa9pPDyrhBO1vRZNdpStdWTCPB9oHOlb36R0MLjJ2bmbTZyQ6orFlEayOQIM29zTF2Szj5RX6xb7sP3ks8m54Oq3YoVkM0Rtm8IcfxocjIYB11GXSRw1XUWilUigzH5u2q6hTFjRaLoJoAS+es+znhuY4hMrjrkL0b1DAAmJnD0sMYzT6ZEBqOf8xc5yS5Uxo3n3pEu+duyNsA7hzQsO/k1zwcV9wJO8wiU8QiefsI3615SMigAMDB5uoVLrhDwi7qyShow/KLGmLECU663AEZiX50iRfDGVT4sy/RRNcekqh40M+BkCa+9GOKlHWE6ZFAbDd2s2xx4xcqunyQArwjMvNUuKX6SICZ/r+wKsW93WNpKriaq4gWcWkCGRG2IyGBS/hQP+A3NNoaMIIRh5eoeKrNVOysmfykZ24aVPkKFCu39n7tUPYamlWHQzz0doOugLql9ykVMBodfIPC+WbYhgxUIoQoBFLsZU2bYaBotSjuT5YLZXPPoYY1nO4OSO1lt1ERdJy3gxFHG5t+bWSBNMigTehfnuocQPYQz6S1K5O/JAMeP8HnpJNNETQyANeC6wOaOAGGQXPwYi0XGT7Vw2WRphKMpRgaJAL/IGDtBYtI1EflLoc5hCGxa48N2kz8EZdejmoyz5A1ohpMB3ng5xK4tARBt8yZBvBkzd6GD0IsUjmmxf2L4RcYNt9glqXoSaA2AgBe3BXh9Twg3g6rE/Xv1AqpNOkqFTSdsWOkBSB5NiwnZ9PkOho8WCFISVALmSR02kjDzlnTIX9zUzpU+NKKxSFjPckvNFPY6Cqc+vyXEW69HZDAFscjgYYTp8wwZTIOlkzQnmKfNtjFspDjthG85YDYGdOiAxs7NAbK52moaanrEQkgg383YuNrMAonJWzQw8xa5cFJaV5nN6Z45C93kF0NPnTau9nHyeHVEH+dCTQ2ANZDJEp5Z68MrRvsDCa4Xk8FxEyUmXm2VdgnLRXzaZ/wUCxOnWiXXLQlElC/gmSf9qok+zlmfWhCPU8mg7TDe2qewfX20P5ACGQSAuYtcqDDZIUsiRuAzZt/uJF6igIjoEvDsRh/7Xw3huNURfdQnCYwLm6Wgc1W6ZPCa2TZGXSTg+yiLDCI67tU0SuC6+SmRv6htG1Z6RszKNe571HgJAHrI4O4dIfa9FJY2R8pFTAYzOcKMm52ylwGKtn2vu8nB4GHpKH5JAG+9rvDidrPtWw9ZT2puAIDpGN9jdK5KSSwSDdTcO9yyWTZroziauyAifykpfjes8Izity56vk4MICaDW9f56D6RglgkWq/HjJVliUUo0vuPnyoxblIKx724R/G75Um/6qKPc6E+DIDN4crDb2k8szal/YHIgG5clCkFnfoKIpOwYf4iN526RN/fsTHA2/u1yX6WcJZLCzX1At7lEdhA50ovscwKiIQaDEyZYeGisQJesY8eARiBxxh1scC1c1Mif9H31y0rQsraM//68gKiojXgZIGXnw+wZ2eQmljEdgizbnP7nFOAhIn8XTffSVnxG2LPcwHc6DRTrfs7LnWxBMQgMqdiY7FI4utFrZuzwMXgYX1TDmsN5AYR5r/fLdUpEdj8WL/Sq7rity+oq+roSDm8o9PHsS5diuyVi1gs0jRa4H0zHRTfg33Hit/J19q4aJxMTfF78rjG1rX1Rf5i1JUBAEYscrRLY9MT0f5ASmKRG//ILR0eOSsig5l3R0T+Ehgf0FP3Z9b66Hq7+orfvqDuDMD438DGNb5JJ5eSWGTSNBuXTbIMGexlWo9FHxdfJjFttg1wOopfZrPxU0/M/1QIkx+yfoqOxCL7Xgrw/FbfiEVScMOkBOYscOAXGaB33xfEKBYYM252UlX8vrwzwMu7fDgZky6n1v17Zqm7GQAAwGaqXr8i2h9IeLke5bCL4SMFwl7eqKsUMHgolbZ90yJr65Z7CIP6Smt3KurSAOL9gZ1P+zh0QKWiHNYaGDpCYPr8iAyeMr3H5O/qmQ5GXSRTU/weP6KxY6Nfyh5Sj6hLAwDMlH3yOJd2CdNiz/MXZd5NxqI8+SXyl/AePaIPD0cP65opfvuCujWAOLPI00948IvJN09iMnjFVRYmXm2X9geITE7/S8dLTLnOMeQvhXspBWxc46WmTKoU6iYS+K7IIAO2C+x/TeHZTX5qymEiIxkLA4CjN3r4RWDOgkwqufpjxe/u7QH27QnhZKjiiZ6SlIomikwMDZBgrFtexIyb3fSUw/NcXHBht9HkCWDIcGDmremQv7iKTz5eMOlr4p6uU9TtEgD0kMEXtvp445X0xCK5wYQZzS58j+F5jGtmuxhxQTrHvUiYtHi7NvvIDKoP0ce5UNcGAEQMvQBsWFU0v0j6NEUDPH9RBk7GvBP9pg9kUrl0vNZ3ririxDGGbIC3L9a9AXA0C2zp8JBPMc3cJVdYuOJKCxdeKjHxarvkuiWBUfwyNq4u1oXity+ofwNgwHaAt/drbF2X0v5AZECzF2Qw745MqorfnZsD7H9Nwc7UZ+j3TFgNUEfz6hUbWLe8WBqwJIiDQLNvc0uDlDjuHy0t65YXUHr5ZbJLVgX17QVEYAYyWWDPcz72vhBg/BQbOmFmTsCIPlOpX7RtfGCfMuQviyiBZf2j7peAGBS9fWT98pTIYIwUrhM/Q50rC8hXKcdvWmgYA+BI6//MOg/Hj+jEZLCEpHJvmOXDKzCe7vCQyTYG+YvROAYAwLKBI4c0nu4ws0A9dHR8lG3reg9vva5MsofGmP0B1HEouNfwsDbh4fUrilApvIAiDcTkb/2KYmlWqnU/9Z9Q8BlgNvn5X30xwO7tPqZc76RCBstFfO99e0Ls3u7DzRG0jvqzQbq1Dp6h8wMxgzXw1PKC+VzLykSD/NSyArwCQ1D9x/7PRMMZQLw/sKPTQ9fB5GKRchErfvMnGVufKtal4rcvaDgDAHrSzHWurh0Z7FH8FnH4gDbvMmygJz9GQ5HAU8mgkyFsWFVA4NfmpG0886xdVoC0G4/8xaUhZwBDBoE39yo8tzkdscj5IFb87n0hwCu7goj8Ve/+aaKhvIDToAECY92yAq6bl1wsUg7WPm5mIDfbmNM/0KAzAHCqctjDgX1hKjt6fUFJ8fuOwjMR+atXxW9f0LAGABjlcL5bY/0K4xJW4ymMjezpjiKOdinYyd4XXXM0tAEoDbhZgY1riijmU9wfOAdIAEoZnaLtNu7aH6MhvYBSYRMaPvhmiK3r0z0/0Bti8vfidh97d5uXO9az4rffegGngQEpCeuibeJqkMGnlhVNlo86Pe51PmhcLyCCSQkHvLitiFd3B7h8cjpikTMRk7/Dbyls3xCRv7Cx+w7oDzMAoqPdnnEJAZi5LWWUFL+rCzhxVMFqINHHudAvDMAohwU2dxRw8lhlyKAQgAoZG1cXzGmfBid/MRqbBEZFsxGLHH5bYfOT6e8PxMe9nnvaw+uvBHV/3OsPiwRG0Gwygj21vJBKmrlTEXO9jscL4DjxcD9BvzGA+DTxy7t8vPScn0qaOQCl415vvxli1xav5i94SBsN7wWcCgKgQo21j3dj8jXpvE6WtXlryNr/y6P7uMKQ4aKhQ79nQjA3ooyhd5g0cwJb13k4ckglTjMHGNGHX2RseqIANysaUvRxNjCzFoDoIrIQpUqqOSlJWqQFHD2i0LmmAHCyZSB+0rdtKOLA6yFsF/2E/DETWQBElwC4i0iAuX9QG2bAsgjPbioClCwgFEcV1y7Lg0T/IX/MYCIBgLsEwHuFsECgftG8WC2076UQR7vMI1zOMsAMgICjXcqIPvqR708gFsICwHsFiLYRBPqNeSNaBt5RePLxfNneQLzx8+TjeRw7ouo60dP5g0EQANE2S3OwUSkf/cnB5dAkfF728xOYc1sWoy+xoFXfTwBrZbQGb78ZYtnPTyA3iMD9IO5fAoOU8qE52Cg4cDtD7R0lYdVIYJ0+GD3vJPzBQ0fg++bAZl+yhavIUHzffDc+7NkvOgYAwEzCEqEqHuXA7RRL1ow5yOCtUmaYGbr2DDWdojWQGUTYs9PHN+/tQtdBVUrZolVUdFRUD+OXEug6qPDNe7uwZ2dPnp9atye1wtCWzDKDNi9ZM+agAAAC/VoKh5j6kaEjSgg1hPD8Vg9f/cIhdPyu2+QclOYpFyIqssff7/hdN776hUN4fquH3JDG1vv1BiawIIsE4bdAFOb+/B1vjFXC2g3WbuQN9gOpQw+ENLl7/CLj0itsXH2DiyuucjBytJkSut5W2PuCj52bPbyx12z22E7/G3wgcv8YXtEKJv7H78a9SS0tLNvbSX1m4Ru/dJ1hH/OCYyER9Z8QcZSuhQSVUsJ7nkkZb0XMPgwN+3FdgpMhc8gjVvz0k24AEZg5zNjDrEJwdOmSFWM/sbSFe5wbweLrShU/BuZ+s0EEoDSArM3cZjsmTgD0UN7oI1ifkdqlvww+gOjokghUnh3IRwGgHYBobyfV0rJUPrbq4s2BKvyvYw8TmlnVnKxUqGg2TF+dQgJLn7n29atcu7Vy7KEiVN5v/23FxVtaWpbK9nZSFgBMndpibF3SP4Tae78gQVyKhQ2gH4AFSShVVJDOAwDT1KlmfhMA0NZGuqWF5ZJlY3coVfi+64yQzP2QAv2Bglkr1xkhA1349pJlY3a0tEC0tZEGTnvCmVpa2sUoNGeDY2qLlO7kMMwrEPUT+eMfKJiVZQ2SShWeHzzs4hlvoN1vb2/RiPZ+TiF85hf/2n7hSY3w06yVIsiIPTEGSuMVZs2CLLAOfaX8T/1zOxVOHWuglzW+ufkJq6Pj1vAvbn/t7qw74odecDwAtFW/b70ZQO9gBkToWkPtvH/orp+snvDjeGxP/at3uXwdHbeGrc1s/fvqyx4r+u98PeM02QyKPOUBNAaYGRRmnCbbC4489JPVE37c2szvGnzgLKLQtg5Src1PWD9edflXit7hb2WdkTZAigeMoO5hxohU1hlpF73D31qy6rIHWpufsNo6qJd3pZ3TzWNqaTFxgr9cuO+RjDX8fi88zsyKiWqVmG0A5wSzIpLStgbDV8cfWrJi7AMm0guNswh+3mtdp5YWFu3tpO5a+PrnpHC/TyAr0IWQQP1KItHoYOjQloMtrZXHXLznRyvHLYnC/Bo4e0yzT8TOTCG3hnctfHW+QGaJbQ26shi8w2BoGnATawpmVkQkXLuJQtX9rApPfmbJmgmbWpv5rNP+qegzs48Z5KdmdQ7NDBv3EEHcI6Uj/OCEJqCkMUrWnAH0DczMrIlIONYwCnUxZOZvezj44E9XTu/uje2fDec1YCZ+vFgBwF13HJhFTK1CyA8IshGEJ6GhQmLQgDFUAsxgaLOfLy1bDkGo8gDovzV7X//xqss2A0BrK5eifH1BGYPUQw4B4LML9jczic8z9Icca0hWc4BQFaA5YGIym6oUW8OAUfQNzGzecA0CmAlCkk2WzILIgh8cyxPJX4Hpez9aNaYTAN6L7J0NZQ9IaysLtD2INrRpAPjMwlevEMj9sULwIYBnCHKGC2GBWYM5hGYF5oHthb5AkAUiAYp+ah1As98FlltA9DvJ+lePrbpkHxCNA8x+Tjn3SvxEtrSwBIB4RgCAuxe8OU6TnAEO5zAwjcETCDSCoUclvV9/BzNrEvIQAV1gvAaSW0noTQL2pseWjz4Q/53p93bES3K5+H92cACQKt4wawAAAABJRU5ErkJggg==">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">Voice Left</span>
+    </a>
+    <div class="langs" role="group" aria-label="Language">
+      <button class="langs__b" type="button" data-set-lang="en" lang="en">English</button>
+      <button class="langs__b" type="button" data-set-lang="ar" lang="ar">العربية</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="page" data-for="en">
+
+  <section class="hero" id="top">
+    <div class="hero__text">
+      <p class="eyebrow"><span class="dot"></span>Chrome extension · v0.1.0 · MIT</p>
+      <h1>Takes the music out of a video and keeps the voices.</h1>
+      <p class="lede">On your own machine. Nothing is uploaded, and once it is installed the extension makes no network requests at all.</p>
+
+      <div class="cta">
+        <button class="dl" data-dl type="button">
+          <span class="dl__fill" aria-hidden="true"></span>
+          <span class="dl__label" data-dl-label>Download v0.1.0 · 13.5 MB</span>
+          <span class="dl__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+          </span>
+        </button>
+        <a class="ghost" href="#install">How to install</a>
+      </div>
+      <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left">Source on GitHub</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">release v0.1.0</a></p>
+
+      <dl class="stats">
+        <div class="stat"><dt>111 ms</dt><dd>what the processing adds. The browser adds nothing measurable.</dd></div>
+        <div class="stat"><dt>1.56 ms</dt><dd>what the model costs for every 10 ms of audio, with threads.</dd></div>
+        <div class="stat"><dt>0</dt><dd>requests to any server, ever.</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="mark">
+        <span class="mark__glow"></span>
+        <span class="mark__ring"></span>
+        <span class="mark__img"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="demo">
+    <div class="sec__head reveal">
+      <h2>Press the button</h2>
+      <p class="sub">This is the real button, with the real behaviour. One press and the music goes, press again and it comes back.</p>
+    </div>
+
+    <div class="demo reveal" data-demo>
+      <div class="screen">
+        <div class="screen__waves">
+          <img class="wave wave--before is-live" src="assets/wave-before.svg" alt="">
+          <img class="wave wave--after" src="assets/wave-after.svg" alt="">
+        </div>
+        <div class="screen__hud">
+          <span class="hud__state" data-state>music on</span>
+          <span class="hud__track"><span class="hud__prog" data-prog></span></span>
+          <span class="hud__time" data-time>0:00</span>
+          <button class="hud__stop" type="button" data-stop hidden>stop</button>
+        </div>
+        <button class="vlbtn" type="button" aria-pressed="false" aria-label="Remove music">
+          <span class="vlbtn__img vlbtn__off" aria-hidden="true"></span>
+          <span class="vlbtn__img vlbtn__on" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="fine">The second clip is the real worklet and the real model, run on this cut outside the browser. Chrome only adds its own output stage, so this is not a recording of a browser tab.</p>
+      <audio data-aud-before src="assets/demo-before.mp3" preload="auto" loop></audio>
+      <audio data-aud-after src="assets/demo-after.mp3" preload="auto" loop></audio>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="sec__head reveal">
+      <h2>How it works</h2>
+    </div>
+    <div class="cols reveal">
+      <article class="col">
+        <h3>The tab's audio</h3>
+        <p>The toolbar button takes the audio of the tab you are watching (<code>chrome.tabCapture</code>), and an offscreen document keeps it alive while you watch.</p>
+      </article>
+      <article class="col">
+        <h3>The model, on your machine</h3>
+        <p>An AudioWorklet runs a Bluestein STFT, the DPDFNet2 48 kHz speech model through ONNX Runtime Web, and an overlap-add back into the audio graph. A six-frame jitter buffer stops a slow frame from turning into a click.</p>
+      </article>
+      <article class="col">
+        <h3>Speech comes back</h3>
+        <p>What reaches your speakers is the voice. The music is gone, and so is everything else that is not a voice.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="install">
+    <div class="sec__head reveal">
+      <h2>Install</h2>
+      <p class="sub">Chrome, and about a minute.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><span>Press the download button above, or take the zip from the <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">release page</a>.</span></li>
+      <li><span>Unzip it somewhere you will keep it. You get a folder with <code>manifest.json</code> in it.</span></li>
+      <li><span>Open <code>chrome://extensions</code>.</span></li>
+      <li><span>Turn on <b>Developer mode</b>, top right.</span></li>
+      <li><span>Click <b>Load unpacked</b> and pick that folder.</span></li>
+      <li><span>Open a video and press the Voice Left button in the toolbar. The music goes, the voices stay. Press it again to turn it off.</span></li>
+    </ol>
+    <p class="note reveal">Pin the extension to the toolbar first if you do not see the button.</p>
+  </section>
+
+  <section class="sec" id="limits">
+    <div class="sec__head reveal">
+      <h2>What it does not do</h2>
+      <p class="sub">The honest list, because it is easier to read it here than to find out later.</p>
+    </div>
+    <ul class="limits reveal">
+      <li><h3>Chrome, and only Chrome so far</h3><p>Edge, Brave, Opera and Vivaldi are the same engine with the same extension APIs, but this build has only been run in Chrome. If one of them refuses it, that is worth an issue.</p></li>
+      <li><h3>No Firefox, and no Safari</h3><p>Neither browser gives an extension the audio of a tab, so there is nothing to process. No build is coming until that changes.</p></li>
+      <li><h3>It takes out everything that is not a voice</h3><p>Music goes, but so do applause, explosions, room tone and sound effects. It is made for talk: interviews, lectures, vlogs, reaction videos, streams.</p></li>
+      <li><h3>About a tenth of a second late</h3><p>111 ms, measured. The model has to hear a little of the audio before it can decide what is a voice, so the sound you get is slightly behind the picture.</p></li>
+      <li><h3>A young project</h3><p>v0.1.0 is the first release. There is no extension store listing yet, so it installs by hand, and nobody has run it on your machine.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="take-part">
+    <div class="sec__head reveal">
+      <h2>Take part</h2>
+      <p class="sub">This is a young project. One person has written most of it, and v0.1.0 is the first release, so a lot of it has never been tried. If you want to help, this is what is actually useful:</p>
+    </div>
+    <ul class="limits reveal">
+      <li><h3>Run it on your machine</h3><p>Tell us the browser, the video, and whether the audio held up or broke apart. That is the one thing we cannot do from here.</p></li>
+      <li><h3>Break it</h3><p>A video where the voices get damaged, a file that will not load, a browser that refuses the extension.</p></li>
+      <li><h3>The audio side</h3><p>The model is not ours (DPDFNet2, by CEVA, Apache-2.0). Less delay, other sample rates, better buffering: all of it is open.</p></li>
+      <li><h3>The Arabic</h3><p>If a sentence here reads like a translation, say so and it gets fixed.</p></li>
+      <li><h3>The site</h3><p>It lives in this repository with everything else, in <code>docs/</code>.</p></li>
+    </ul>
+    <p class="call reveal">Open an <a href="https://github.com/Mahm0udhazem/voice-left/issues">issue</a>, or send a <a href="https://github.com/Mahm0udhazem/voice-left/pulls">pull request</a>. There is no CLA and nothing to sign.</p>
+  </section>
+
+  <footer class="foot">
+    <div class="foot__in">
+      <div class="foot__brand">
+        <span class="foot__mark" aria-hidden="true"></span>
+        <div>
+          <strong>Voice Left</strong>
+          <span>Built by Mahmoud Hazem</span>
+        </div>
+      </div>
+      <nav class="foot__links">
+        <a href="https://github.com/Mahm0udhazem/voice-left">GitHub</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">Release</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/MODEL.md">The model</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/THIRD-PARTY-NOTICES.md">Licences</a>
+      </nav>
+      <p class="foot__fine">MIT for our code. The model is Apache-2.0, from CEVA's DPDFNet, unmodified. No analytics, no cookies, no trackers on this page.</p>
+    </div>
+  </footer>
+
+</div>
+
+<div class="page" data-for="ar" dir="rtl">
+
+  <section class="hero" id="top-ar">
+    <div class="hero__text">
+      <p class="eyebrow"><span class="dot"></span>إضافة كروم · نسخة 0.1.0 · MIT</p>
+      <h1>بيشيل الموسيقى من الفيديو ويسيب الأصوات.</h1>
+      <p class="lede">على جهازك انت. مفيش حاجة بتترفع، وبعد ما تسطّبها الإضافة مش بتعمل أي طلب نت خالص.</p>
+
+      <div class="cta">
+        <button class="dl" data-dl type="button">
+          <span class="dl__fill" aria-hidden="true"></span>
+          <span class="dl__label" data-dl-label>نزّل نسخة 0.1.0 · 13.5 ميجا</span>
+          <span class="dl__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+          </span>
+        </button>
+        <a class="ghost" href="#install-ar">إزاي تسطّبها</a>
+      </div>
+      <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left">الكود على جيت هاب</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">الإصدار 0.1.0</a></p>
+
+      <dl class="stats">
+        <div class="stat"><dt>111 مللي ثانية</dt><dd>الوقت اللي المعالجة بتزوّده. المتصفح مش بيزوّد حاجة تتقاس.</dd></div>
+        <div class="stat"><dt>1.56 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، بالخيوط المتعددة.</dd></div>
+        <div class="stat"><dt>صفر</dt><dd>طلبات لأي سيرفر، ولا مرة.</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="mark">
+        <span class="mark__glow"></span>
+        <span class="mark__ring"></span>
+        <span class="mark__img"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="demo-ar">
+    <div class="sec__head reveal">
+      <h2>دوس على الزرار</h2>
+      <p class="sub">ده نفس الزرار اللي في الإضافة، وبنفس السلوك. دوسة واحدة والموسيقى تروح، ودوسة تانية ترجع.</p>
+    </div>
+
+    <div class="demo reveal" data-demo>
+      <div class="screen">
+        <div class="screen__waves">
+          <img class="wave wave--before is-live" src="assets/wave-before.svg" alt="">
+          <img class="wave wave--after" src="assets/wave-after.svg" alt="">
+        </div>
+        <div class="screen__hud">
+          <span class="hud__state" data-state>الموسيقى شغالة</span>
+          <span class="hud__track"><span class="hud__prog" data-prog></span></span>
+          <span class="hud__time" data-time>0:00</span>
+          <button class="hud__stop" type="button" data-stop hidden>وقف</button>
+        </div>
+        <button class="vlbtn" type="button" aria-pressed="false" aria-label="شيل الموسيقى">
+          <span class="vlbtn__img vlbtn__off" aria-hidden="true"></span>
+          <span class="vlbtn__img vlbtn__on" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="fine">المقطع التاني هو ناتج نفس الـ worklet ونفس الموديل، اتشغّلوا على المقطع برة المتصفح. كروم بيضيف بس مرحلة الخروج بتاعته، يعني ده مش تسجيل من تاب في المتصفح.</p>
+      <audio data-aud-before src="assets/demo-before.mp3" preload="auto" loop></audio>
+      <audio data-aud-after src="assets/demo-after.mp3" preload="auto" loop></audio>
+    </div>
+  </section>
+
+  <section class="sec" id="how-ar">
+    <div class="sec__head reveal">
+      <h2>بيشتغل إزاي</h2>
+    </div>
+    <div class="cols reveal">
+      <article class="col">
+        <h3>صوت التاب</h3>
+        <p>الزرار بياخد صوت التاب اللي انت بتتفرج فيه (<code>chrome.tabCapture</code>)، ووثيقة offscreen بتخليه شغال طول ما انت قاعد.</p>
+      </article>
+      <article class="col">
+        <h3>الموديل، على جهازك</h3>
+        <p>الـ AudioWorklet بيشغّل Bluestein STFT، وموديل DPDFNet2 على 48 كيلوهرتز عن طريق ONNX Runtime Web، وبيرجّع الصوت للـ audio graph. وفيه jitter buffer ست فريمات عشان الفريم البطيء ما يبقاش طقة في ودنك.</p>
+      </article>
+      <article class="col">
+        <h3>الأصوات بترجع</h3>
+        <p>اللي بيوصلك في السماعة هو الصوت البشري. الموسيقى راحت، وأي حاجة مش صوت بشري راحت معاها.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="install-ar">
+    <div class="sec__head reveal">
+      <h2>التسطيب</h2>
+      <p class="sub">كروم، والموضوع دقيقة.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><span>دوس على زرار التنزيل اللي فوق، أو خد الزيب من <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">صفحة الإصدار</a>.</span></li>
+      <li><span>فك الزيب في مكان هتحتفظ بيه. هتلاقي فولدر فيه <code>manifest.json</code>.</span></li>
+      <li><span>افتح <code>chrome://extensions</code>.</span></li>
+      <li><span>شغّل <b>Developer mode</b>، فوق على اليمين.</span></li>
+      <li><span>دوس <b>Load unpacked</b> واختار الفولدر ده.</span></li>
+      <li><span>افتح فيديو ودوس على زرار Voice Left في الشريط. الموسيقى تروح والأصوات تفضل. دوس تاني تقفلها.</span></li>
+    </ol>
+    <p class="note reveal">ثبّت الإضافة على الشريط الأول لو مش شايف الزرار.</p>
+  </section>
+
+  <section class="sec" id="limits-ar">
+    <div class="sec__head reveal">
+      <h2>اللي مش بيعمله</h2>
+      <p class="sub">اللستة الصريحة، عشان تقراها هنا أحسن ما تكتشفها بعدين.</p>
+    </div>
+    <ul class="limits reveal">
+      <li><h3>كروم، وكروم بس لحد دلوقتي</h3><p>إيدج وبرايف وأوبرا وVivaldi نفس المحرك ونفس واجهات الإضافات، بس النسخة دي اتجربت في كروم بس. لو واحد فيهم رفضها، ده يستاهل issue.</p></li>
+      <li><h3>مفيش فايرفوكس ومفيش سفاري</h3><p>الاتنين مش بيدّوا للإضافة صوت التاب، فمفيش حاجة تتشتغل عليها. ومفيش نسخة جاية قبل ما ده يتغير.</p></li>
+      <li><h3>بيشيل أي حاجة مش صوت بشري</h3><p>الموسيقى بتروح، بس كمان التصفيق والانفجارات وهدوء الغرفة والمؤثرات. هو معمول للكلام: مقابلات، محاضرات، فلوجز، رياكشن، بث.</p></li>
+      <li><h3>متأخر بحوالي عُشر ثانية</h3><p>111 مللي ثانية، مقاسة. الموديل لازم يسمع شوية من الصوت قبل ما يقرر إيه الكلام، فالصوت بيوصل بعد الصورة بشوية.</p></li>
+      <li><h3>مشروع لسه صغير</h3><p>0.1.0 أول إصدار. مفيش لستة على متجر الإضافات، فالتسطيب بالإيد، ومحدش جرّبه على جهازك.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="take-part-ar">
+    <div class="sec__head reveal">
+      <h2>شارك</h2>
+      <p class="sub">ده مشروع صغير. شخص واحد كتب معظمه، و0.1.0 أول إصدار، ففيه حاجات كتير ما اتجربتش. لو عايز تساعد، ده اللي بيفرق فعلاً:</p>
+    </div>
+    <ul class="limits reveal">
+      <li><h3>جرّبه على جهازك</h3><p>قول المتصفح، والفيديو، والصوت طلع سليم ولا اتقطع. ده الحاجة الوحيدة اللي مش قادرين نعملها من هنا.</p></li>
+      <li><h3>كسّره</h3><p>فيديو الأصوات فيه بتتأذى، ملف مش بيفتح، متصفح بيرفض الإضافة.</p></li>
+      <li><h3>ناحية الصوت</h3><p>الموديل مش بتاعنا (DPDFNet2 من CEVA، رخصة Apache-2.0). تأخير أقل، ترددات تانية، بَفَر أحسن: كله مفتوح.</p></li>
+      <li><h3>العربي</h3><p>لو جملة هنا بتبان مترجمة، قول وهتتصلح.</p></li>
+      <li><h3>الموقع</h3><p>موجود في الريبو مع باقي الحاجة، في <code>docs/</code>.</p></li>
+    </ul>
+    <p class="call reveal">افتح <a href="https://github.com/Mahm0udhazem/voice-left/issues">issue</a>، أو ابعت <a href="https://github.com/Mahm0udhazem/voice-left/pulls">pull request</a>. مفيش CLA ولا حاجة تتوقعها.</p>
+  </section>
+
+  <footer class="foot">
+    <div class="foot__in">
+      <div class="foot__brand">
+        <span class="foot__mark" aria-hidden="true"></span>
+        <div>
+          <strong>Voice Left</strong>
+          <span>عمله محمود حازم</span>
+        </div>
+      </div>
+      <nav class="foot__links">
+        <a href="https://github.com/Mahm0udhazem/voice-left">جيت هاب</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">الإصدار</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/MODEL.md">الموديل</a>
+        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/THIRD-PARTY-NOTICES.md">الرخص</a>
+      </nav>
+      <p class="foot__fine">كودنا MIT. الموديل Apache-2.0، من DPDFNet بتاع CEVA، من غير تعديل. مفيش تحليلات ولا كوكيز ولا تتبع في الصفحة دي.</p>
+    </div>
+  </footer>
+
+</div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
