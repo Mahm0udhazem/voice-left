@@ -51,7 +51,9 @@ let lastState = null, lastError = null, captureEnded = false;
 
 chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
   if (msg && msg.target === 'bg' && msg.type === 'toggle') {
-    const tab = await chrome.tabs.get(msg.tabId);
+    const id = msg.tabId != null ? msg.tabId : (sender && sender.tab ? sender.tab.id : null);
+    if (id == null) { reply({ error: 'no tab' }); return true; }
+    const tab = await chrome.tabs.get(id);
     await toggleTab(tab);
     reply({ activeTabId, stats: lastState, error: lastError, captureEnded });
     return true;
