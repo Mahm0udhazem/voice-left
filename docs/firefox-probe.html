@@ -6,148 +6,38 @@
 <title>Voice Left: can Firefox do this?</title>
 <style>
   body { margin: 0; background: #12121a; color: #ececf4;
-         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 48px 24px 64px; }
-  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
-  p.lead { color: #9a9ab0; margin: 0 0 28px; }
-  button { background: #7a5cfa; color: #fff; border: 0; border-radius: 12px;
-           padding: 18px 28px; font: inherit; font-size: 19px; font-weight: 650; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
-  #verdict { margin-top: 28px; padding: 22px; border-radius: 14px; background: #1b1b26;
-             border: 1px solid #2b2b3a; font-size: 19px; display: none; }
-  #verdict.good { border-color: #4ad295; }
-  #verdict.bad { border-color: #fa5c5c; }
-  #verdict.unsure { border-color: #e2b53e; }
-  #detail { margin-top: 14px; color: #9a9ab0; font-size: 14px; white-space: pre-wrap; }
-  .next { margin-top: 40px; padding-top: 22px; border-top: 1px solid #2b2b3a; color: #9a9ab0; font-size: 15px; }
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  p { margin: 0 0 16px; }
+  .dim { color: #9a9ab0; }
+  .drag { display: inline-block; background: #7a5cfa; color: #fff; text-decoration: none;
+          padding: 18px 26px; border-radius: 12px; font-weight: 650; font-size: 19px;
+          margin: 6px 0 4px; cursor: grab; }
+  ol { padding-left: 22px; }
+  ol li { margin: 10px 0; }
+  .box { background: #1b1b26; border: 1px solid #2b2b3a; border-radius: 14px; padding: 20px 22px; margin-top: 26px; }
   code { background: #262634; padding: 2px 6px; border-radius: 5px; font-size: 14px; }
-  a { color: #7a5cfa; }
-  video { width: 100%; margin-top: 24px; border-radius: 12px; background: #000; display: none; }
 </style>
 </head>
 <body>
 <main>
   <h1>Can Firefox remove the music?</h1>
-  <p class="lead">One button. It plays a tone, then a short cartoon whose sound comes from a different website,
-  which is how YouTube's video arrives. Turn your sound on, press the button, and read the answer.</p>
+  <p class="dim">This decides whether Voice Left can exist as a Firefox extension at all. It takes two clicks
+  and about ten seconds. Nothing is installed and nothing is sent anywhere.</p>
 
-  <button id="go">Run the test</button>
-
-  <div id="verdict"></div>
-  <div id="detail"></div>
-  <video id="v" playsinline></video>
-
-  <div class="next">
-    <p><strong>To test YouTube itself</strong> (the real case), drag this link to your bookmarks bar:
-      <a id="bm" href="#" onclick="return false">Voice Left check</a>.
-      Then open a YouTube video, let it play, and click the bookmark. It tells you the same thing, on that page.</p>
-    <p>Nothing is uploaded and nothing is installed. The page plays audio and measures it in your browser.</p>
+  <div class="box">
+    <p><strong>1.</strong> Drag this purple button up to your bookmarks bar:</p>
+    <a class="drag" href="javascript:(function(){var v=document.querySelector('video');if(!v){alert('Voice Left check: no video on this page. Open a YouTube video first.');return;}if(!v.currentTime||v.paused){v.play&&v.play();}var B=/Firefox\//.test(navigator.userAgent)?'Firefox':(/Edg\//.test(navigator.userAgent)?'Edge':(/Chrome\//.test(navigator.userAgent)?'Chrome':(/Safari\//.test(navigator.userAgent)?'Safari':'This browser')));var C=window.AudioContext||window.webkitAudioContext;var c=new C();c.resume();var s;try{s=c.createMediaElementSource(v);}catch(e){var d=document.createElement('div');d.textContent='Voice Left check: this page would not let the test touch its video ('+e.name+').';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:18px 22px;border-radius:12px;font:16px system-ui;max-width:520px;border:2px solid #e2b53e';document.body.appendChild(d);return;}var a=c.createAnalyser();a.fftSize=2048;s.connect(a);a.connect(c.destination);var b=new Float32Array(2048),p=0,start=v.currentTime;var iv=setInterval(function(){a.getFloatTimeDomainData(b);for(var i=0;i<b.length;i++){var x=Math.abs(b[i]);if(x>p)p=x;}},50);setTimeout(function(){clearInterval(iv);var ok=p>0.005;var d=document.createElement('div');d.innerHTML='<div style=&quot;font-size:19px;font-weight:650;margin-bottom:8px&quot;>'+(ok?B+' can read this video&rsquo;s sound.':B+' is blocking this video&rsquo;s sound.')+'</div>'+'<div style=&quot;font-size:15px;opacity:.85&quot;>'+(ok?'Voice Left can work in '+B+'. That is the answer: yes.':'Voice Left cannot remove the music in '+B+'. That is the answer: no.')+'</div>'+'<div style=&quot;font-size:12px;opacity:.55;margin-top:10px&quot;>measured peak '+p.toFixed(3)+' over '+(v.currentTime-start).toFixed(1)+' s</div>';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:20px 24px;border-radius:14px;font:16px/1.4 system-ui;max-width:520px;border:2px solid '+(ok?'#4ad295':'#fa5c5c')+';box-shadow:0 10px 40px rgba(0,0,0,.6)';d.onclick=function(){d.remove();};document.body.appendChild(d);},4000);})()">Voice Left check</a>
+    <p class="dim" style="font-size:14px;margin-top:6px">No bookmarks bar? Press <code>Ctrl+Shift+B</code>
+    (Windows) or <code>Cmd+Shift+B</code> (Mac) to show it.</p>
+    <p><strong>2.</strong> Open any YouTube video, let it play for a second, then click the bookmark you just made.</p>
+    <p><strong>3.</strong> A box appears in the bottom left corner of YouTube with the answer, in plain words. Click the box to dismiss it.</p>
   </div>
+
+  <p class="dim" style="margin-top:26px">Why YouTube and not a test file: YouTube hands the video to the page
+  through a stream the page itself creates, and that is exactly the case that has to be tested. A plain video
+  file from another site would answer a different question.</p>
 </main>
-
-<script>
-const MEDIA = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4';
-const out = document.getElementById('verdict');
-const detail = document.getElementById('detail');
-const video = document.getElementById('v');
-
-function show(kind, text, extra) {
-  out.style.display = 'block';
-  out.className = kind;
-  out.textContent = text;
-  detail.textContent = extra || '';
-}
-
-async function peakOf(analyser, ms) {
-  const buf = new Float32Array(analyser.fftSize);
-  let peak = 0;
-  const end = performance.now() + ms;
-  while (performance.now() < end) {
-    await new Promise((r) => setTimeout(r, 25));
-    analyser.getFloatTimeDomainData(buf);
-    for (let i = 0; i < buf.length; i++) {
-      const a = Math.abs(buf[i]);
-      if (a > peak) peak = a;
-    }
-  }
-  return peak;
-}
-
-document.getElementById('go').onclick = async () => {
-  const btn = document.getElementById('go');
-  btn.disabled = true;
-  detail.textContent = '';
-  try {
-    // 1. is the browser's audio engine alive at all? an oscillator proves it,
-    //    so a silent result later cannot be blamed on a broken page.
-    const ctx = new AudioContext();
-    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
-    if (ctx.state !== 'running') {
-      show('unsure', 'Your browser would not start audio, so the test could not run.',
-        'Check that sound is on for this browser, then press the button again.');
-      btn.disabled = false;
-      return;
-    }
-    const an1 = ctx.createAnalyser(); an1.fftSize = 2048;
-    const osc = ctx.createOscillator(); osc.frequency.value = 440;
-    const g = ctx.createGain(); g.gain.value = 0.15;
-    osc.connect(g); g.connect(an1); an1.connect(ctx.destination);
-    osc.start();
-    const tone = await peakOf(an1, 700);
-    osc.stop(); osc.disconnect(); an1.disconnect();
-
-    if (tone < 0.005) {
-      show('unsure', 'Your browser is not playing sound through this page, so the test could not run.',
-        'You should have heard a short beep. If you did not, turn the sound up and try again.');
-      btn.disabled = false;
-      return;
-    }
-
-    // 2. the real question: a video whose sound comes from another site
-    video.style.display = 'block';
-    video.src = MEDIA;
-    video.volume = 1;
-    video.muted = false;
-    let playError = null;
-    try { await video.play(); } catch (e) { playError = e.name; }
-    if (playError || video.error) {
-      show('unsure', 'Your Firefox could not play the test video, so the test did not run.',
-        'That is a codec problem on this machine, not an answer about Voice Left. (detail: ' +
-        (playError || ('video error ' + video.error.code)) + ')');
-      btn.disabled = false;
-      return;
-    }
-
-    const src = ctx.createMediaElementSource(video);
-    const an2 = ctx.createAnalyser(); an2.fftSize = 2048;
-    src.connect(an2); an2.connect(ctx.destination);
-    const media = await peakOf(an2, 2200);
-    const t = video.currentTime.toFixed(1);
-
-    if (media > 0.005) {
-      show('good', 'Firefox let the sound through. Voice Left has a chance here.',
-        'You should have heard the cartoon. Measured peak ' + media.toFixed(3) +
-        ' at ' + t + ' s. The real proof is a YouTube page, see below.');
-    } else {
-      show('bad', 'Firefox blocked the sound of a video from another site, which is how YouTube sends its video. ' +
-        'Voice Left cannot remove the music in Firefox.',
-        'You should have heard nothing, or only silence, while the cartoon played. Measured peak ' +
-        media.toFixed(3) + ' at ' + t + ' s. The beep earlier proves your sound works.');
-    }
-  } catch (e) {
-    show('unsure', 'The test could not finish.', String(e && e.message || e));
-  }
-  btn.disabled = false;
-};
-
-// The bookmarklet: the same check, run on a YouTube page where the player is.
-document.getElementById('bm').setAttribute('href',
-  "javascript:(function(){var v=document.querySelector('video');if(!v){alert('No video found on this page.');return;}" +
-  "var c=new (window.AudioContext||window.webkitAudioContext)();c.resume();var s;" +
-  "try{s=c.createMediaElementSource(v);}catch(e){alert('This page will not let the test touch its video.');return;}" +
-  "var a=c.createAnalyser();a.fftSize=2048;s.connect(a);a.connect(c.destination);var b=new Float32Array(2048),p=0;" +
-  "var iv=setInterval(function(){a.getFloatTimeDomainData(b);for(var i=0;i<b.length;i++){var x=Math.abs(b[i]);if(x>p)p=x;}},50);" +
-  "setTimeout(function(){clearInterval(iv);alert(p>0.005?'Voice Left check: Firefox CAN read this player\\'s audio (peak '+p.toFixed(3)+').':'Voice Left check: Firefox is BLOCKING this player\\'s audio (peak '+p.toFixed(3)+'). Voice Left cannot work here.');},4000);})()");
-</script>
 </body>
 </html>
