@@ -46,15 +46,25 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg && msg.target === 'worker' && msg.type === 'stats') {
-    // The numbers that decide whether this machine can keep up, on the toolbar tooltip so they
-    // can be read without a debugger: ms per 10 ms frame, and how much has been skipped.
+    // One glance should answer "is this machine keeping up?", because that single fact decides
+    // whether the sound is clean. The raw numbers follow it, because they are what tells us
+    // whether a cheaper path is needed.
     const s = msg.payload || {};
     const parts = [];
-    if (s.modelMs != null) parts.push(`${s.modelMs} ms per 10 ms frame`);
+    if (s.modelMs != null) {
+      const verdict =
+        s.modelMs < 8 ? 'keeping up comfortably'
+        : s.modelMs < 10 ? 'just keeping up'
+        : 'too slow, the sound will break up';
+      parts.push(`Voice Left: ${verdict}`);
+      parts.push(`${s.modelMs} ms of work per 10 ms of audio`);
+    } else {
+      parts.push('Voice Left');
+    }
     if (s.dropped) parts.push(`${s.dropped} gaps`);
-    if (s.skipped) parts.push(`${s.skipped} skips`);
+    if (s.skipped) parts.push(`${s.skipped} jumps`);
     if (s.latencyMs) parts.push(`${s.latencyMs} ms behind the picture`);
-    chrome.action.setTitle({ title: parts.length ? `Voice Left: ${parts.join(', ')}` : 'Voice Left' }).catch(() => {});
+    chrome.action.setTitle({ title: parts.join(' \u00b7 ') }).catch(() => {});
     console.log('[voice left stats]', s);
   }
 });
