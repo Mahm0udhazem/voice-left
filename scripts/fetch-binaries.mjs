@@ -89,14 +89,26 @@ for (const f of WANT_VENDOR) {
 console.log(`vendor/ <- onnxruntime-web@${ORT} (${WANT_VENDOR.length} files)`);
 
 if (!existsSync(join('models', 'dpdfnet2_48khz_hr.onnx'))) {
-  const rel = await getJson(`https://api.github.com/repos/${REPO}/releases`);
-  // Only the extension zip carries models/. The mac assets are zips too now, so match by
-  // exclusion rather than by a pattern that catches them.
-  const asset = rel
-    .flatMap((r) => r.assets || [])
-    .find((a) => /\.zip$/.test(a.name) && !/-(mac|win|linux)/.test(a.name));
-  if (!asset) throw new Error('no release zip to take the weights from');
-  const zip = unzip(await get(asset.browser_download_url));
+  // Pinned download URLs, not the API: a runner's shared IP is routinely over the
+  // unauthenticated limit and the API answers 403, which failed every job once.
+  // The weights are the same in every release, so the tag only has to be one that
+  // carries models/.
+  const WEIGHTS = [
+    'v0.1.1/voice-left-v0.1.1.zip',
+    'v0.1.0/voice-left-0.1.0.zip',
+  ];
+  let zip;
+  let used;
+  for (const rel of WEIGHTS) {
+    try {
+      zip = unzip(await get(`https://github.com/${REPO}/releases/download/${rel}`));
+      used = rel;
+      break;
+    } catch (e) {
+      console.log(`weights: ${rel} not usable (${e.message})`);
+    }
+  }
+  if (!zip) throw new Error('no release zip to take the weights from');
   let n = 0;
   for (const [name, data] of zip) {
     if (!name.startsWith('models/') || name.endsWith('/')) continue;
@@ -104,8 +116,8 @@ if (!existsSync(join('models', 'dpdfnet2_48khz_hr.onnx'))) {
     writeFileSync(join(root, name), data);
     n++;
   }
-  if (!n) throw new Error(`${asset.name} carries no models/ tree`);
-  console.log(`models/ <- ${asset.name} (${n} files)`);
+  if (!n) throw new Error(`${used} carries no models/ tree`);
+  console.log(`models/ <- ${used} (${n} files)`);
 } else {
   console.log('models/ already present');
 }
