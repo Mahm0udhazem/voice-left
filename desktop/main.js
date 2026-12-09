@@ -64,7 +64,7 @@ function makeMedia() {
   });
 }
 
-// One chooser for both the window and the command line: use ffmpeg when it is there,
+// One chooser for both the window and the command line. The engine is the first choice,
 // otherwise do it all in the app.
 // The program does the work itself: the decoder it needs is the one inside the runtime it is built
 // on, so nothing has to be installed on the machine. ffmpeg is kept only as a fallback for a file
