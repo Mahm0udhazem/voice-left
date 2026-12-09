@@ -1,5 +1,12 @@
-# Builds everything a release needs, on the tag, on the three operating systems.
-# Never run yet: written so the first tag has a real chance, not proof it works.
+# Builds everything a release needs on the three operating systems.
+#
+# Nothing is published until every platform has built: each job uploads its files as
+# an artifact and one final job creates the release from them. A tag therefore either
+# produces a complete release or no release at all.
+#
+# The .yml files matter as much as the installers: electron-updater reads latest.yml,
+# latest-mac.yml and latest-linux.yml to find a new version, so a release without them
+# installs fine and then never updates.
 name: Build and release
 
 on:
@@ -18,12 +25,14 @@ jobs:
       - run: node scripts/fetch-binaries.mjs
       - run: node tools/build.mjs
       - name: Zip the extension
-        run: cd dist/extension && zip -r "$GITHUB_WORKSPACE/voice-left-${{ github.ref_name }}.zip" .
-      - uses: softprops/action-gh-release@v2
+        run: |
+          mkdir -p out
+          cd dist/extension && zip -r "$GITHUB_WORKSPACE/out/voice-left-${{ github.ref_name }}.zip" .
+      - uses: actions/upload-artifact@v4
         with:
-          files: voice-left-*.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: extension
+          path: out/*.zip
+          if-no-files-found: error
 
   desktop:
     needs: extension
@@ -32,6 +41,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,18 +50,38 @@ jobs:
           node-version: '22'
       - run: node scripts/fetch-binaries.mjs
       - run: node tools/build.mjs
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         working-directory: desktop
       - name: Build the installer
         working-directory: desktop
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx electron-builder --publish never
+      - name: Collect the installers and the updater metadata
+        shell: bash
+        run: |
+          mkdir -p out
+          find dist/desktop -maxdepth 1 -type f \
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.zip' -o -name '*.AppImage' \
+               -o -name 'latest*.yml' -o -name '*.blockmap' \) -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: [extension, desktop]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/desktop/*.exe
-            dist/desktop/*.dmg
-            dist/desktop/*.AppImage
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: out/*
+          fail_on_unmatched_files: true
