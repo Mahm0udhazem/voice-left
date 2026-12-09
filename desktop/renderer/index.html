@@ -48,6 +48,16 @@
   code { background: #262634; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
   a { color: var(--violet); }
   .hidden { display: none; }
+  /* the fault banner: said before a file is chosen, not after the work fails */
+  #fault { border: 1px solid #6b3a3a; background: #2a1c1c; color: #ffd9d9; border-radius: 12px;
+           padding: 14px 16px; margin: 0 24px 4px; font-size: 14px; }
+  #fault b { display: block; margin-bottom: 6px; color: #ffb4b4; }
+  #fault ul { margin: 6px 0 0; padding-left: 18px; }
+  #fault li { margin: 4px 0; }
+  #fault details { margin-top: 10px; color: #d9b8b8; font-size: 12.5px; }
+  #fault summary { cursor: pointer; }
+  #fault pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; font-size: 12px;
+               background: #1d1414; padding: 8px 10px; border-radius: 8px; }
   /* the update bar: quiet until there is something to say */
   footer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
            border-top: 1px solid var(--line); padding: 12px 24px; }
@@ -56,6 +66,7 @@
 </style>
 </head>
 <body>
+  <div id="fault" class="hidden"></div>
 <header>
   <img id="mark" alt="">
   <div>
