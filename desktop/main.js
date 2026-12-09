@@ -122,6 +122,58 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 
 ipcMain.handle('codecs', () => probeCodecs());
 
+// The check that stops the app looking healthy when it cannot do its job. Three things have to be
+// there before a file is worth choosing: the model, the worklet that drives it, and an engine that
+// will actually open the model. A file that cannot be opened is named, in words, before the window
+// lets anyone pick a video: the worst outcome is a program that takes a forty minute recording and
+// then says nothing.
+let selfCheckCache = null;
+async function selfCheck(force = false) {
+  if (selfCheckCache && !force) return selfCheckCache;
+  const problems = [];
+  const details = [];
+  const files = [
+    ['speech model', path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), 1_000_000],
+    ['model state file', path.join(RES, 'models', 'dpdfnet_state_init.json'), 100],
+    ['audio engine file', path.join(RES, 'extension', 'worklet.js'), 1_000],
+  ];
+  for (const [label, file, minBytes] of files) {
+    let size = -1;
+    try { size = fs.statSync(file).size; } catch { size = -1; }
+    if (size < 0) { problems.push(`The ${label} is missing.`); details.push(`${label}: ${file} (not found)`); }
+    else if (size < minBytes) { problems.push(`The ${label} is incomplete.`); details.push(`${label}: ${file} (${size} bytes, expected at least ${minBytes})`); }
+  }
+  let engine = 'unknown';
+  if (!problems.length) {
+    try {
+      const { ort, kind } = await import('./core/ort.mjs');
+      engine = kind;
+      const opts = kind === 'wasm'
+        ? { executionProviders: ['wasm'] }
+        : { executionProviders: ['cpu'], intraOpNumThreads: 1, interOpNumThreads: 1 };
+      if (kind === 'wasm') {
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.simd = true;
+        ort.env.wasm.wasmPaths = path.join(RES, 'vendor') + path.sep;
+      }
+      const sess = await ort.InferenceSession.create(path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), opts);
+      if (!sess || !sess.inputNames || !sess.inputNames.length) {
+        problems.push('The audio engine could not read the speech model.');
+        details.push('engine opened the model but it reported no inputs');
+      }
+    } catch (e) {
+      problems.push('The audio engine could not open the speech model.');
+      details.push(`engine error: ${String(e && e.message || e)}`);
+    }
+  }
+  selfCheckCache = { ok: problems.length === 0, engine, problems, details };
+  // The banner says which part is missing in plain words; the paths belong here, in the log,
+  // where someone helping can find them without the window showing a build-machine path.
+  console.log(`[selfcheck] ok=${selfCheckCache.ok} engine=${engine}${details.length ? ' :: ' + details.join(' | ') : ''}`);
+  return selfCheckCache;
+}
+ipcMain.handle('selfcheck', () => selfCheck());
+
 // Look inside the file as soon as it is chosen, so an unreadable codec is named before the
 // progress bar starts rather than after it finishes.
 ipcMain.handle('probe', (_e, file) => { try { return probeContainer(file); } catch (e) { return { ok: true, warning: '', error: String(e && e.message || e) }; } });
@@ -163,6 +215,12 @@ ipcMain.handle('pick-output', async (_e, suggested) => {
 ipcMain.handle('process', async (_e, { input, output }) => {
   const t0 = Date.now();
   cancelRequested = false;
+  // Refuse in the main process as well as in the window: the window is a convenience, this is the
+  // rule. A copy that cannot open its model must not accept work and return the original audio.
+  const chk = await selfCheck();
+  if (!chk.ok) {
+    return { ok: false, error: 'This copy cannot remove music: ' + chk.problems.join(' ') };
+  }
   try {
     const r = await processAny(input, output, {
       modelDir: path.join(RES, 'models'),
