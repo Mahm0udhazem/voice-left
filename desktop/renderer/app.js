@@ -17,6 +17,43 @@ async function boot() {
   note.classList.remove('hidden');
   // No ffmpeg is no longer a reason to stop: the engine inside the app decodes and encodes.
   if (!c.ok) { note.style.borderColor = '#3a3a4a'; }
+  checkForUpdate();
+}
+
+// Updates come from the GitHub release page itself, so there is no update server to run.
+// The bar stays hidden unless there is genuinely a newer version than this build.
+async function checkForUpdate() {
+  let r;
+  try { r = await window.vl.checkUpdate(); } catch { return; }
+  if (!r || !r.ok) return;
+  $('ver').textContent = 'Version ' + r.current;
+  if (!r.newer) return;
+  const latest = String(r.latest || '').replace(/^v/, '');
+  $('update-bar').classList.remove('hidden');
+  $('update-text').textContent = `Version ${latest} is out. This is ${r.current}.`;
+  const go = $('update-go');
+  if (!r.asset) {
+    $('update-text').textContent = `Version ${latest} is out. Open the release page to download it.`;
+    return;
+  }
+  go.classList.remove('hidden');
+  go.onclick = async () => {
+    go.disabled = true;
+    go.textContent = 'Downloading';
+    $('update-prog-wrap').classList.remove('hidden');
+    window.vl.onUpdateProgress((p) => { $('update-prog').style.width = p + '%'; });
+    let d;
+    try { d = await window.vl.downloadUpdate(r.asset.url); } catch (e) { d = { ok: false, error: String(e) }; }
+    if (!d || !d.ok) {
+      go.disabled = false; go.textContent = 'Download the update';
+      $('update-text').textContent = 'The download did not finish. You can get the file from the release page.';
+      return;
+    }
+    go.classList.add('hidden');
+    $('update-prog-wrap').classList.add('hidden');
+    // Said plainly, because the warning is the same one he saw the first time and it is not a fault.
+    $('update-text').textContent = d.next || 'The update is downloaded. Finish installing it, then open this program again.';
+  };
 }
 
 $('tab-files').onclick = () => {
