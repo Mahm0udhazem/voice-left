@@ -35,6 +35,9 @@ if (cliAt > 0 && process.argv.length > cliAt + 2) {
   const [input, output] = process.argv.slice(cliAt + 1, cliAt + 3);
   app.whenReady().then(async () => {
     try {
+      // Fail with the plain sentence, not with ffmpeg's own error further down.
+      const codecs = await probeCodecs();
+      if (!codecs.ok) throw new Error(codecs.message);
       const r = await processFile(input, output, {
         modelDir: path.join(RES, 'models'),
         workletDir: path.join(RES, 'extension'),
