@@ -41,4 +41,7 @@ const manifest = tpl
   .replaceAll('__DESCRIPTION__', brand.description);
 writeFileSync(join(out, 'manifest.json'), manifest);
 
+// the desktop app ships the same brand files inside its own bundle
+cpSync(join(root, 'brand'), join(root, 'desktop', 'brand'), { recursive: true });
+
 console.log(`${brand.name} ${brand.version} -> dist/extension`);
