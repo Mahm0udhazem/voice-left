@@ -84,7 +84,7 @@ html[data-lang="ar"] .lede{max-width:44ch}
 
 /* download button with real progress */
 .dl{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:11px;
-  padding:15px 24px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:.98rem;color:#fff;
+  padding:15px 24px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:.98rem;color:#fff;text-decoration:none;
   background:linear-gradient(180deg,#7d5cff,#5b38e2);
   box-shadow:0 20px 44px -20px rgba(110,75,245,.95),inset 0 1px 0 rgba(255,255,255,.30);
   transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .3s}
