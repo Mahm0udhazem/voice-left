@@ -33,11 +33,13 @@ export async function probeCodecs() {
   const webm = vp9 && opus;         // VP8/VP9 video in, Opus audio out
   let message;
   if (mp4 && webm) {
-    message = 'Decoding uses the ffmpeg already installed on this machine. Voice Left ships no decoder of its own.';
+    // Nothing to say: the program decodes the video itself and the ffmpeg on the machine is only
+    // a fallback, so the window shows no notice at all in this case.
+    message = '';
   } else if (mp4) {
-    message = 'This ffmpeg can read MP4 but has no VP8/VP9 or Opus, so WebM files will not open here. MP4 files will.';
+    message = '';
   } else if (webm) {
-    message = 'This ffmpeg has no H.264 or AAC decoder, so MP4 files will not open here. WebM files will.';
+    message = '';
   } else {
     message = 'This ffmpeg has no decoder Voice Left can use: no H.264, no AAC, no VP8/VP9, no Opus. ' +
       'MP4 and WebM files will both fail on this machine. A distribution ffmpeg without the patent-encumbered ' +
