@@ -252,3 +252,21 @@ html[data-lang="ar"] .hud__state{min-width:8.5em}
   .js .reveal{opacity:1;transform:none}
   .hero__text>*{opacity:1;transform:none}
 }
+
+/* demo hint */
+.demo__hint{margin:16px 0 0;font-size:.92rem;color:#b7b0cf;text-align:center}
+/* install mock */
+.mock{margin:24px 0 0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.mock__bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(255,255,255,.055);direction:ltr}
+.mock__dots{display:inline-flex;gap:5px}
+.mock__dots i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
+.mock__url{flex:1;font-size:.78rem;color:#cfc8e6;background:rgba(0,0,0,.28);border-radius:999px;padding:5px 12px;text-align:center}
+.brand__mark.mock__ext{width:20px;height:20px;border-radius:6px}
+.mock__body{direction:ltr;padding:8px 18px 4px}
+.mock__row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.mock__row+.mock__row{border-top:1px solid rgba(255,255,255,.07)}
+.mock__label{font-size:.92rem;color:#e9e5f7}
+.mock__toggle{position:relative;display:inline-block;width:44px;height:24px;border-radius:999px;background:#7d5cff}
+.mock__toggle i{position:absolute;top:3px;right:3px;display:block;width:18px;height:18px;border-radius:50%;background:#fff}
+.mock__pick{font-size:.82rem;color:#a79fc4}
+.mock__cap{margin:0;padding:6px 18px 16px;font-size:.82rem;line-height:1.5;color:#9a93b5}
