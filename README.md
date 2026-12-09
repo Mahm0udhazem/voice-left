@@ -9,7 +9,9 @@ Voice Left is a browser extension that removes background music from the video y
 
 1. Download `voice-left-0.1.0.zip` from the [latest release](../../releases/latest).
 2. Unzip it somewhere you will keep it. You get a folder with `manifest.json` in it.
-3. Open `chrome://extensions` in Chrome (or any Chromium browser: Edge, Brave, Opera, Vivaldi).
+3. Open `chrome://extensions` in Chrome. Edge, Brave, Opera and Vivaldi are the same engine and
+   the same extension APIs, but this build has only been run in Chrome; if one of them refuses it,
+   say so in an issue.
 4. Turn on **Developer mode** (top right).
 5. Click **Load unpacked** and pick the unzipped folder.
 6. Open a video, click the Voice Left button in the toolbar. The music goes, the voices stay. Click it again to turn it off.
@@ -45,7 +47,7 @@ That writes `dist/extension`, which is the folder you load unpacked. The product
 
 ## Status
 
-- Chrome and Chromium browsers: works, this release.
+- Chrome: works, this release. Other Chromium browsers are untested (same engine, same APIs).
 - Firefox: not yet. Firefox has no shipped way to capture a tab's audio, so the extension cannot get the audio to process. There is an open Mozilla bug for it.
 - Safari: no. Safari extensions cannot capture a tab's audio either.
 - Desktop program for Windows, macOS and Linux (processes a local video file): in progress.
