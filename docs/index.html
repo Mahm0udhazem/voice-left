@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice Left — takes the music out of a video, keeps the voices</title>
-<meta name="description" content="A Chrome extension that removes the music from a video and keeps the voices, on your own machine. 111 ms of added delay, no network requests at all. Open source, MIT.">
+<meta name="description" content="A Chrome extension that removes the music from a video and keeps the voices, on your own machine. 111 ms of processing cost, 249 ms end to end on a one-core test machine, no network requests at all. Open source, MIT.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Voice Left">
 <meta property="og:description" content="Takes the music out of a video and keeps the voices, on your own machine.">
@@ -54,7 +54,7 @@
       <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left">Source on GitHub</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">release v0.1.0</a></p>
 
       <dl class="stats">
-        <div class="stat"><dt>111 ms</dt><dd>what the processing adds. The browser adds nothing measurable.</dd></div>
+        <div class="stat"><dt>111 ms</dt><dd>111 ms is what the processing itself adds, measured by lining the pipeline’s output up against its own input, and it is the same on any machine. The full path, from the video’s audio going in to it coming out of your speakers, measured 249 ms on a one-core test machine, where the browser’s audio thread could not keep up. So 111 ms is the processing cost, not a promise about the whole path.</dd></div>
         <div class="stat"><dt>3.7 ms</dt><dd>what the model costs for every 10 ms of audio, single-threaded on one core.</dd></div>
         <div class="stat"><dt>0</dt><dd>requests to any server, ever.</dd></div>
       </dl>
@@ -143,7 +143,7 @@
       <li><h3>Chrome, and only Chrome so far</h3><p>Edge, Brave, Opera and Vivaldi are the same engine with the same extension APIs, but this build has only been run in Chrome. If one of them refuses it, that is worth an issue.</p></li>
       <li><h3>No Firefox, and no Safari</h3><p>Neither browser gives an extension the audio of a tab, so there is nothing to process. No build is coming until that changes.</p></li>
       <li><h3>It takes out everything that is not a voice</h3><p>Music goes, but so do applause, explosions, room tone and sound effects. It is made for talk: interviews, lectures, vlogs, reaction videos, streams.</p></li>
-      <li><h3>About a tenth of a second late</h3><p>111 ms, measured. The model has to hear a little of the audio before it can decide what is a voice, so the sound you get is slightly behind the picture.</p></li>
+      <li><h3>About a tenth of a second of processing</h3><p>The model has to hear a little of the audio before it can decide what is a voice, so what it produces is slightly behind the picture. That gap is the 111 ms of processing above, and the full path measured 249 ms on the one-core test machine.</p></li>
       <li><h3>A young project</h3><p>v0.1.0 is the first release. There is no extension store listing yet, so it installs by hand, and nobody has run it on your machine.</p></li>
     </ul>
   </section>
@@ -205,7 +205,7 @@
       <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left">الكود على جيت هاب</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0">الإصدار 0.1.0</a></p>
 
       <dl class="stats">
-        <div class="stat"><dt>111 مللي ثانية</dt><dd>الوقت اللي المعالجة بتزوّده. المتصفح مش بيزوّد حاجة تتقاس.</dd></div>
+        <div class="stat"><dt>111 مللي ثانية</dt><dd>الـ 111 مللي ثانية دي اللي المعالجة نفسها بتزوّده، مقاس بمقارنة خرج البايبلاين بمدخله، وهو نفس الرقم على أي جهاز. المسار الكامل، من الصوت وهو داخل لحد ما يطلع من السماعات، اتقاس 249 مللي ثانية على جهاز اختبار بنواة واحدة، المتصفح فيه مكانش قادر يلحق. يعني 111 مللي ثانية تكلفة المعالجة، مش وعد عن المسار كله.</dd></div>
         <div class="stat"><dt>3.7 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، على نواة واحدة وبخيط واحد.</dd></div>
         <div class="stat"><dt>صفر</dt><dd>طلبات لأي سيرفر، ولا مرة.</dd></div>
       </dl>
@@ -294,7 +294,7 @@
       <li><h3>كروم، وكروم بس لحد دلوقتي</h3><p>إيدج وبرايف وأوبرا وVivaldi نفس المحرك ونفس واجهات الإضافات، بس النسخة دي اتجربت في كروم بس. لو واحد فيهم رفضها، ده يستاهل issue.</p></li>
       <li><h3>مفيش فايرفوكس ومفيش سفاري</h3><p>الاتنين مش بيدّوا للإضافة صوت التاب، فمفيش حاجة تتشتغل عليها. ومفيش نسخة جاية قبل ما ده يتغير.</p></li>
       <li><h3>بيشيل أي حاجة مش صوت بشري</h3><p>الموسيقى بتروح، بس كمان التصفيق والانفجارات وهدوء الغرفة والمؤثرات. هو معمول للكلام: مقابلات، محاضرات، فلوجز، رياكشن، بث.</p></li>
-      <li><h3>متأخر بحوالي عُشر ثانية</h3><p>111 مللي ثانية، مقاسة. الموديل لازم يسمع شوية من الصوت قبل ما يقرر إيه الكلام، فالصوت بيوصل بعد الصورة بشوية.</p></li>
+      <li><h3>حوالي عُشر ثانية معالجة</h3><p>الموديل لازم يسمع شوية من الصوت قبل ما يقرر إيه الكلام، فاللي بيطلعه بيكون متأخر شوية عن الصورة. الفرق ده هو الـ 111 مللي بتاعة المعالجة اللي فوق، والمسار الكامل اتقاس 249 مللي ثانية على جهاز النواة الواحدة.</p></li>
       <li><h3>مشروع لسه صغير</h3><p>0.1.0 أول إصدار. مفيش لستة على متجر الإضافات، فالتسطيب بالإيد، ومحدش جرّبه على جهازك.</p></li>
     </ul>
   </section>
