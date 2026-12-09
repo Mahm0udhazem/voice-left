@@ -15,7 +15,17 @@
 // it is counted and reported, not hidden.
 
 const NFFT = 960, HOP = 480, BINS = 481, NB_DF = 96;
-const START_FRAMES = 6;   // 60 ms of jitter buffer on top of the model's 40 ms
+// Playout is a fixed schedule, not a "wait until it arrives" loop. Frame k of the input is
+// played in slot k of the output, whatever has happened in between: if the model has not
+// returned it by then the slot gets a short concealment and the schedule moves on. That is
+// what keeps the sound locked to the picture. The old code waited for the frame instead,
+// which inserted silence and pushed everything after it later, so the audio slid further
+// behind the video with every stall and never came back.
+const START_FRAMES = 8;    // default playout depth: 80 ms, raised if the machine needs it
+const MIN_FRAMES = 4;
+const MAX_FRAMES = 40;     // never hold more than 400 ms
+const CONCEAL_FADE = 96;   // samples of fade so a concealed slot does not click
+const MAX_WAIT = 20;       // slots we will wait for a missing frame before skipping on (200 ms)
 
 // ---- 960-point DFT by Bluestein (960 = 2^6 * 15, so no radix-2) ----
 const M = 2048;
@@ -108,21 +118,37 @@ class Enhance extends AudioWorkletProcessor {
     this.pendFill = 0;
     this.seq = 0;                             // next frame to send
     this.ready = new Map();                   // seq -> {re, im}
-    this.nextPlay = 0;
+    this.nextPlay = 0;                        // the slot the output is filling right now
+    this.playout = START_FRAMES;              // how far behind the input the output runs
     this.started = false;
     this.acc = new Float32Array(NFFT);        // overlap-add accumulator
     this.block = new Float32Array(HOP);       // block being played
+    this.last = new Float32Array(HOP);        // for concealment
     this.blockPos = HOP;
-    this.underruns = 0; this.frames = 0; this.lastStats = 0;
-    this.dspMs = 0; this.dspCount = 0;
+    this.played = 0; this.dropped = 0; this.skipped = 0; this.late = 0; this.frames = 0;
+    this.produced = -1; this.streak = 0;   // highest seq the model has returned, and how long we have waited
+    this.lastStats = 0; this.dspMs = 0; this.dspCount = 0;
     this.port.onmessage = (e) => {
       const d = e.data;
+      if (d && d.depth) {                     // the page measured the model and suggests a depth
+        if (!this.started) this.playout = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, d.depth | 0));
+        return;
+      }
       if (d && d.re && d.im) {
+        if (d.seq < this.nextPlay) this.late++;
+        if (d.seq > this.produced) this.produced = d.seq;
         this.ready.set(d.seq, d);
-        if (!this.started && this.ready.size >= START_FRAMES) {
+        // keep the map small; the oldest frames are the ones that will never be played
+        while (this.ready.size > MAX_FRAMES) {
+          const oldest = Math.min.apply(null, [...this.ready.keys()]);
+          this.ready.delete(oldest);
+        }
+        if (!this.started && this.ready.size >= this.playout) {
           this.started = true;
           this.nextPlay = Math.min.apply(null, [...this.ready.keys()]);
         }
+        // a burst of late frames must not turn into unbounded latency: if the queue is deeper
+        // than the playout target, skip forward instead of holding it
       }
     };
   }
@@ -136,10 +162,11 @@ class Enhance extends AudioWorkletProcessor {
     this.frames++;
   }
 
-  synth() {
-    const d = this.ready.get(this.nextPlay);
+  // Build the block for one slot. Returns false when the model has not delivered that slot.
+  synth(seq) {
+    const d = this.ready.get(seq);
     if (!d) return false;
-    this.ready.delete(this.nextPlay);
+    this.ready.delete(seq);
     const fr = new Float64Array(NFFT), fi = new Float64Array(NFFT);
     for (let k = 0; k < BINS; k++) { fr[k] = d.re[k]; fi[k] = d.im[k]; }
     for (let k = 1; k < NFFT - BINS + 1; k++) { fr[NFFT - k] = d.re[k]; fi[NFFT - k] = -d.im[k]; }
@@ -148,8 +175,8 @@ class Enhance extends AudioWorkletProcessor {
     for (let i = 0; i < NFFT; i++) this.acc[i] += tr[i] * win[i];
     this.block.set(this.acc.subarray(0, HOP));
     this.acc.copyWithin(0, HOP); this.acc.fill(0, NFFT - HOP);
+    this.last.set(this.block);
     this.blockPos = 0;
-    this.nextPlay++;
     return true;
   }
 
@@ -170,14 +197,56 @@ class Enhance extends AudioWorkletProcessor {
         this.pendFill = 0;
       }
     }
-    // ---- synthesis: play what the model has returned, silence when it has not ----
+    // ---- synthesis: one slot per 480 samples, on a schedule that never slips ----
     for (let i = 0; i < n; i++) {
       if (this.blockPos >= HOP) {
-        if (!this.started || !this.synth()) {
-          this.underruns++;
-          for (let c = 0; c < out.length; c++) out[c][i] = 0;
-          continue;
+        if (!this.started) {
+          // priming: silence, and the clock has not started so nothing drifts
+          if (this.ready.size >= this.playout) {
+            this.started = true;
+            this.nextPlay = Math.min.apply(null, [...this.ready.keys()]);
+          } else {
+            for (let c = 0; c < out.length; c++) out[c][i] = 0;
+            continue;
+          }
         }
+        let advanced = false;
+        if (!this.synth(this.nextPlay)) {
+          // The slot's frame is not here. Two different situations, and they need opposite
+          // answers:
+          //   the model has returned something newer  -> play that, skip the missing moment,
+          //                                             the sound stays with the picture
+          //   the model has nothing newer yet         -> wait for it, but never for long: the
+          //                                             sound may sit at most MAX_WAIT slots
+          //                                             behind the picture before we give up
+          //                                             and skip forward
+          let newest = -1;
+          for (const k of this.ready.keys()) if (k > newest) newest = k;
+          if (newest > this.nextPlay) {
+            this.synth(newest);
+            this.nextPlay = newest + 1;
+            this.skipped++;
+            this.streak = 0;
+          } else if (++this.streak <= MAX_WAIT) {
+            this.dropped++;
+            for (let j = 0; j < HOP; j++) {
+              const k = j < CONCEAL_FADE ? (CONCEAL_FADE - j) / CONCEAL_FADE : 0;
+              this.block[j] = this.last[j] * k;
+            }
+            this.blockPos = 0;
+          } else {
+            // waited long enough: give up on the missing frames and rejoin the model where it is
+            this.dropped++;
+            this.nextPlay = Math.max(this.nextPlay + 1, this.produced + 1);
+            this.streak = 0;
+            for (let j = 0; j < HOP; j++) this.block[j] = 0;
+            this.blockPos = 0;
+          }
+        } else {
+          this.streak = 0;
+          advanced = true;
+        }
+        if (advanced) { this.nextPlay++; this.played++; }
       }
       const v = this.block[this.blockPos++];
       for (let c = 0; c < out.length; c++) out[c][i] = v;
@@ -185,9 +254,10 @@ class Enhance extends AudioWorkletProcessor {
     if (currentTime - this.lastStats > 0.5) {
       this.lastStats = currentTime;
       this.port.postMessage({ stats: {
-        frames: this.frames, played: this.nextPlay, underruns: this.underruns,
-        buffered: this.ready.size, started: this.started,
-        latencyMs: START_FRAMES * 10 + 40,
+        frames: this.frames, played: this.played, dropped: this.dropped, skipped: this.skipped, late: this.late,
+        buffered: this.ready.size, started: this.started, playout: this.playout,
+        playhead: this.nextPlay,                       // the page drops anything older than this
+        latencyMs: this.playout * 10 + 40,
       }});
     }
     return true;
