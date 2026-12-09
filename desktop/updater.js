@@ -64,9 +64,17 @@ export async function downloadUpdate(url, onProgress = () => {}) {
     if (total) onProgress(Math.round((got / total) * 100));
   }
   await new Promise((res) => f.end(res));
-  // Hand off to the OS installer rather than replacing files under a running app.
-  if (process.platform === 'win32') spawn(dest, [], { detached: true, stdio: 'ignore' }).unref();
-  else if (process.platform === 'darwin') spawn('open', [dest], { detached: true }).unref();
-  else { fs.chmodSync(dest, 0o755); shell.showItemInFolder(dest); }
-  return { ok: true, path: dest };
+  // Hand off to the OS installer rather than replacing files under a running app. The sentence
+  // that comes back is what the window shows, so it has to name the step the person takes next.
+  if (process.platform === 'win32') {
+    spawn(dest, [], { detached: true, stdio: 'ignore' }).unref();
+    return { ok: true, path: dest, next: 'The installer is opening. Windows will show the same unsigned-publisher warning as when you first installed it. Choose More info, then Run anyway. That warning is about the publisher, not about the update.' };
+  }
+  if (process.platform === 'darwin') {
+    spawn('open', [dest], { detached: true }).unref();
+    return { ok: true, path: dest, next: 'The disk image is opening. Drag Voice Left onto Applications to replace the old version, then open it again.' };
+  }
+  fs.chmodSync(dest, 0o755);
+  shell.showItemInFolder(dest);
+  return { ok: true, path: dest, next: 'The new AppImage is in the folder that just opened. Replace the old file with it, then open it again.' };
 }
