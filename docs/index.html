@@ -55,7 +55,7 @@
 
       <dl class="stats">
         <div class="stat"><dt>111 ms</dt><dd>what the processing itself adds, measured against the pipeline’s own input. The same on any machine.</dd></div>
-        <div class="stat"><dt>3.7–6.8 ms</dt><dd>what the model costs for every 10 ms of audio, single-threaded on one core. The number moves with how busy the machine is, and it stays faster than real time even at the top of that range.</dd></div>
+        <div class="stat"><dt>3.7–6.8 ms</dt><dd>what the model costs for every 10 ms of audio, single-threaded on one core. It moves with machine load, and it stays faster than real time.</dd></div>
         <div class="stat"><dt>0</dt><dd>requests to any server, ever.</dd></div>
       </dl>
       <p class="stats__note">The full path, from the video’s audio going in to it coming out of your speakers, measured 249 ms on a one-core test machine, where the browser’s audio thread could not keep up. So 111 ms is the processing cost, not a promise about the whole path.</p>
@@ -226,7 +226,7 @@
 
       <dl class="stats">
         <div class="stat"><dt>111 مللي ثانية</dt><dd>اللي المعالجة نفسها بتزوّده، مقاس على مدخل البايبلاين نفسه. ونفس الرقم على أي جهاز.</dd></div>
-        <div class="stat"><dt>3.7–6.8 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، على نواة واحدة وبخيط واحد. الرقم بيتحرك مع زحمة الجهاز، وبيفضل أسرع من الوقت الحقيقي حتى في أعلى الحالة.</dd></div>
+        <div class="stat"><dt>3.7–6.8 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، على نواة واحدة وبخيط واحد. بيتحرك مع زحمة الجهاز، وبيفضل أسرع من الوقت الحقيقي.</dd></div>
         <div class="stat"><dt>صفر</dt><dd>طلبات لأي سيرفر، ولا مرة.</dd></div>
       </dl>
       <p class="stats__note">المسار الكامل، من الصوت وهو داخل لحد ما يطلع من السماعات، اتقاس 249 مللي ثانية على جهاز اختبار بنواة واحدة، المتصفح فيه مكانش قادر يلحق. يعني 111 مللي ثانية تكلفة المعالجة، مش وعد عن المسار كله.</p>
