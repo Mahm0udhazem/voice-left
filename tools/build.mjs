@@ -13,6 +13,17 @@ const models = process.env.MODEL_DIR || join(root, 'models');
 
 const brand = JSON.parse(readFileSync(join(root, 'brand', 'brand.json'), 'utf8'));
 
+// electron-builder takes the desktop app's version from desktop/package.json, so keep the two
+// in step here. A release whose tag says one version and whose installer says another is
+// impossible to read later, and it happened once.
+const desktopPkgPath = join(root, 'desktop', 'package.json');
+const desktopPkg = JSON.parse(readFileSync(desktopPkgPath, 'utf8'));
+if (desktopPkg.version !== brand.version) {
+  desktopPkg.version = brand.version;
+  writeFileSync(desktopPkgPath, JSON.stringify(desktopPkg, null, 2) + '\n');
+  console.log(`desktop/package.json -> ${brand.version}`);
+}
+
 for (const [dir, what] of [[vendor, 'vendor/ (ONNX Runtime Web)'], [models, 'models/ (DPDFNet2 weights)']]) {
   if (!existsSync(dir)) {
     console.error(`missing ${what} at ${dir}`);
