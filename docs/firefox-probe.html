@@ -1,43 +1,73 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Left: can Firefox do this?</title>
+<title>Voice Left: هل يستطيع فايرفوكس فعل هذا؟</title>
 <style>
   body { margin: 0; background: #12121a; color: #ececf4;
-         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 24px 64px; }
-  h1 { font-size: 26px; margin: 0 0 10px; letter-spacing: -0.01em; }
-  p { margin: 0 0 16px; }
+         font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 44px 22px 64px; }
+  h1 { font-size: 26px; margin: 0 0 12px; letter-spacing: -0.01em; line-height: 1.35; }
+  h2 { font-size: 19px; margin: 34px 0 10px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 19px; background: #1b1b26; border: 1px solid #2b2b3a; border-radius: 14px;
+          padding: 18px 20px; margin: 0 0 22px; }
   .dim { color: #9a9ab0; }
+  .en { direction: ltr; text-align: left; }
   .drag { display: inline-block; background: #7a5cfa; color: #fff; text-decoration: none;
           padding: 18px 26px; border-radius: 12px; font-weight: 650; font-size: 19px;
-          margin: 6px 0 4px; cursor: grab; }
-  ol { padding-left: 22px; }
+          margin: 6px 0 4px; cursor: grab; direction: ltr; }
+  ol { padding-right: 22px; padding-left: 0; margin: 0 0 10px; }
   ol li { margin: 10px 0; }
-  .box { background: #1b1b26; border: 1px solid #2b2b3a; border-radius: 14px; padding: 20px 22px; margin-top: 26px; }
-  code { background: #262634; padding: 2px 6px; border-radius: 5px; font-size: 14px; }
+  .box { background: #1b1b26; border: 1px solid #2b2b3a; border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+  .box.no { border-color: #6b3a3a; }
+  .box.yes { border-color: #3a6b52; }
+  .box.now { border-color: #6b5c3a; }
+  code { background: #262634; padding: 2px 6px; border-radius: 5px; font-size: 14px; direction: ltr; display: inline-block; }
+  .k { font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Can Firefox remove the music?</h1>
-  <p class="dim">This decides whether Voice Left can exist as a Firefox extension at all. It takes two clicks
-  and about ten seconds. Nothing is installed and nothing is sent anywhere.</p>
+  <p class="lead"><span class="k">افتح هذه الصفحة في فايرفوكس، اضغط الزر، وقُل لي ماذا ظهر.</span>
+  <span class="en dim" style="display:block;margin-top:8px;font-size:15px">Open this page in Firefox, press the button, and tell me what it says.</span></p>
 
-  <div class="box">
-    <p><strong>1.</strong> Drag this purple button up to your bookmarks bar:</p>
-    <a class="drag" href="javascript:(function(){var v=document.querySelector('video');if(!v){alert('Voice Left check: no video on this page. Open a YouTube video first.');return;}if(!v.currentTime||v.paused){v.play&&v.play();}var B=/Firefox\//.test(navigator.userAgent)?'Firefox':(/Edg\//.test(navigator.userAgent)?'Edge':(/Chrome\//.test(navigator.userAgent)?'Chrome':(/Safari\//.test(navigator.userAgent)?'Safari':'This browser')));var C=window.AudioContext||window.webkitAudioContext;var c=new C();c.resume();var s;try{s=c.createMediaElementSource(v);}catch(e){var d=document.createElement('div');d.textContent='Voice Left check: this page would not let the test touch its video ('+e.name+').';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:18px 22px;border-radius:12px;font:16px system-ui;max-width:520px;border:2px solid #e2b53e';document.body.appendChild(d);return;}var a=c.createAnalyser();a.fftSize=2048;s.connect(a);a.connect(c.destination);var b=new Float32Array(2048),p=0,start=v.currentTime;var iv=setInterval(function(){a.getFloatTimeDomainData(b);for(var i=0;i<b.length;i++){var x=Math.abs(b[i]);if(x>p)p=x;}},50);setTimeout(function(){clearInterval(iv);var ok=p>0.005;var d=document.createElement('div');d.innerHTML='<div style=&quot;font-size:19px;font-weight:650;margin-bottom:8px&quot;>'+(ok?B+' can read this video&rsquo;s sound.':B+' is blocking this video&rsquo;s sound.')+'</div>'+'<div style=&quot;font-size:15px;opacity:.85&quot;>'+(ok?'Voice Left can work in '+B+'. That is the answer: yes.':'Voice Left cannot remove the music in '+B+'. That is the answer: no.')+'</div>'+'<div style=&quot;font-size:12px;opacity:.55;margin-top:10px&quot;>measured peak '+p.toFixed(3)+' over '+(v.currentTime-start).toFixed(1)+' s</div>';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:20px 24px;border-radius:14px;font:16px/1.4 system-ui;max-width:520px;border:2px solid '+(ok?'#4ad295':'#fa5c5c')+';box-shadow:0 10px 40px rgba(0,0,0,.6)';d.onclick=function(){d.remove();};document.body.appendChild(d);},4000);})()">Voice Left check</a>
-    <p class="dim" style="font-size:14px;margin-top:6px">No bookmarks bar? Press <code>Ctrl+Shift+B</code>
-    (Windows) or <code>Cmd+Shift+B</code> (Mac) to show it.</p>
-    <p><strong>2.</strong> Open any YouTube video, let it play for a second, then click the bookmark you just made.</p>
-    <p><strong>3.</strong> A box appears in the bottom left corner of YouTube with the answer, in plain words. Click the box to dismiss it.</p>
+  <h1>هل يستطيع فايرفوكس إزالة الموسيقى؟</h1>
+  <p class="dim">هذا السؤال يحدّد إن كان Voice Left يمكن أن يوجد كإضافة فايرفوكس أصلاً. لا شيء يُثبَّت، ولا شيء يُرسَل إلى أي مكان.</p>
+
+  <div class="box now">
+    <p><span class="k">لا توجد نتيجة بعد.</span> هذه الصفحة لا تعرف الجواب قبل أن تضغط الزر على فيديو يعمل. صفحة لم يُضغط زرها ليست نتيجة، ولا تعني أن فايرفوكس رفض.</p>
+    <p class="en dim" style="font-size:15px">No answer yet. This page cannot know the answer until the button is pressed on a playing video. A page whose button has not been pressed is not a result, and it does not mean Firefox refused.</p>
   </div>
 
-  <p class="dim" style="margin-top:26px">Why YouTube and not a test file: YouTube hands the video to the page
-  through a stream the page itself creates, and that is exactly the case that has to be tested. A plain video
-  file from another site would answer a different question.</p>
+  <div class="box">
+    <p><span class="k">1.</span> اسحب الزر البنفسجي إلى شريط الإشارات (المفضلة):</p>
+    <a class="drag" href="javascript:(function(){var v=document.querySelector('video');if(!v){alert('افتح فيديو يوتيوب أولاً. / No video on this page: open a YouTube video first.');return;}if(!v.currentTime||v.paused){v.play&&v.play();}var B=/Firefox\//.test(navigator.userAgent)?'Firefox':(/Edg\//.test(navigator.userAgent)?'Edge':(/Chrome\//.test(navigator.userAgent)?'Chrome':(/Safari\//.test(navigator.userAgent)?'Safari':'This browser')));var C=window.AudioContext||window.webkitAudioContext;var c=new C();c.resume();var s;try{s=c.createMediaElementSource(v);}catch(e){var d=document.createElement('div');d.textContent='هذه الصفحة منعت الاختبار من الوصول إلى الفيديو ('+e.name+'). / This page would not let the test touch its video.';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:18px 22px;border-radius:12px;font:16px system-ui;max-width:520px;border:2px solid #e2b53e';document.body.appendChild(d);return;}var a=c.createAnalyser();a.fftSize=2048;s.connect(a);a.connect(c.destination);var b=new Float32Array(2048),p=0,start=v.currentTime;var iv=setInterval(function(){a.getFloatTimeDomainData(b);for(var i=0;i<b.length;i++){var x=Math.abs(b[i]);if(x>p)p=x;}},50);setTimeout(function(){clearInterval(iv);var ok=p>0.005;var d=document.createElement('div');d.innerHTML='<div style=&quot;font-size:19px;font-weight:650;margin-bottom:8px&quot;>'+(ok?B+' يستطيع قراءة صوت هذا الفيديو. / '+B+' can read this video&rsquo;s sound.':B+' يمنع صوت هذا الفيديو. / '+B+' is blocking this video&rsquo;s sound.')+'</div>'+'<div style=&quot;font-size:15px;opacity:.85&quot;>'+(ok?'الجواب: نعم. Voice Left can work in '+B+'.':'الجواب: لا. Voice Left cannot remove the music in '+B+'.')+'</div>'+'<div style=&quot;font-size:12px;opacity:.55;margin-top:10px&quot;>measured peak '+p.toFixed(3)+' over '+(v.currentTime-start).toFixed(1)+' s</div>';d.style.cssText='position:fixed;z-index:2147483647;left:20px;bottom:20px;background:#12121a;color:#fff;padding:20px 24px;border-radius:14px;font:16px/1.4 system-ui;max-width:520px;direction:rtl;text-align:right;border:2px solid '+(ok?'#4ad295':'#fa5c5c')+';box-shadow:0 10px 40px rgba(0,0,0,.6)';d.onclick=function(){d.remove();};document.body.appendChild(d);},4000);})()">Voice Left check</a>
+    <p class="dim" style="font-size:14px;margin-top:6px">لا يوجد شريط إشارات؟ اضغط <code>Ctrl+Shift+B</code> في ويندوز أو <code>Cmd+Shift+B</code> في ماك لإظهاره.</p>
+    <p><span class="k">2.</span> افتح أي فيديو يوتيوب، اتركه يعمل ثانية، ثم اضغط الإشارة التي أضفتها.</p>
+    <p><span class="k">3.</span> يظهر صندوق في أسفل يسار يوتيوب فيه الجواب بكلمات واضحة. اضغط الصندوق لإغلاقه.</p>
+  </div>
+
+  <h2>ماذا يعني كل جواب</h2>
+  <div class="box no">
+    <p><span class="k">إذا ظهر «فايرفوكس يمنع صوت هذا الفيديو»</span> فالجواب لا: فايرفوكس لا يعطي الإضافة صوت التاب، وVoice Left لا يمكن أن يعمل كإضافة فايرفوكس.</p>
+    <p class="en dim" style="font-size:15px">If it says Firefox is blocking this video's sound, the answer is no: Firefox does not give an extension another tab's audio.</p>
+  </div>
+  <div class="box yes">
+    <p><span class="k">إذا ظهر «فايرفوكس يستطيع قراءة صوت هذا الفيديو»</span> فالجواب نعم، ونكمل في بناء إضافة فايرفوكس.</p>
+    <p class="en dim" style="font-size:15px">If it says Firefox can read this video's sound, the answer is yes.</p>
+  </div>
+  <div class="box">
+    <p><span class="k">إذا ضغطت الزر ولم يظهر أي صندوق</span> فالزر لم يعمل، ولم يحدث أي اختبار. جرّب مرة أخرى على فيديو يعمل، أو قل لي ذلك صراحة. لا تعتبره رفضاً من فايرفوكس.</p>
+    <p class="en dim" style="font-size:15px">If you press the button and no box appears, the button did not run and no test happened. Try again on a playing video, or just tell me. Do not read it as Firefox refusing.</p>
+  </div>
+
+  <h2>ملاحظتان قبل أن تبدأ</h2>
+  <p>الصفحة يجب أن تُفتح عبر <code>https</code> (هذه الصفحة كذلك)، وفايرفوكس لا يشغّل الصوت ولا يفتح مسار الصوت قبل أن تضغط شيئاً بنفسك. الضغط على الإشارة هو هذا الضغط، ولذلك لن تظهر نتيجة قبل أن تضغطها.</p>
+  <p class="dim en" style="font-size:15px">This page must be served over https (it is), and Firefox will not start audio or hand a page a sound stream before you interact with it yourself. Clicking the bookmark is that interaction, so nothing can appear before you click.</p>
+  <p class="dim">لماذا يوتيوب وليس ملفاً تجريبياً: يوتيوب يعطي الصفحة الفيديو كتيار تنشئه الصفحة نفسها، وهذه بالضبط الحالة التي يجب اختبارها. ملف فيديو عادي من موقع آخر يجيب سؤالاً آخر.</p>
+  <p class="dim en" style="font-size:15px">Why YouTube and not a test file: YouTube hands the video to the page through a stream the page itself creates, and that is exactly the case that has to be tested. A plain video file from another site would answer a different question.</p>
 </main>
 </body>
 </html>
