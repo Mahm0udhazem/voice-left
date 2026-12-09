@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('vl', {
   probe: (f) => ipcRenderer.invoke('probe', f),
   inspect: (f) => ipcRenderer.invoke('inspect', f),
   cancel: () => ipcRenderer.invoke('cancel'),
+  selfCheck: () => ipcRenderer.invoke('selfcheck'),
   checkUpdate: () => ipcRenderer.invoke('check-update'),
   downloadUpdate: (u) => ipcRenderer.invoke('download-update', u),
   onProgress: (f) => ipcRenderer.on('progress', (_e, s) => f(s)),
