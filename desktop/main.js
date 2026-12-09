@@ -29,6 +29,8 @@ function createWindow() {
 // Headless mode, used by the tests and by anyone who wants to batch a folder:
 //   voice-left --process in.mp4 out.mp4
 const cliAt = process.argv.indexOf('--process');
+// On a Linux machine with no screen, add --ozone-platform=headless to the command:
+// Electron picks its display backend before this file runs, so it cannot be set here.
 if (cliAt > 0 && process.argv.length > cliAt + 2) {
   const [input, output] = process.argv.slice(cliAt + 1, cliAt + 3);
   app.whenReady().then(async () => {
