@@ -63,11 +63,18 @@ async function startRecord(tab) {
     if (recordTabId !== null) await stopRecord();
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
     await ensureOffscreen();
-    let host = 'tab';
-    try { host = new URL(tab.url).hostname.replace(/^www\./, '') || 'tab'; } catch {}
+    // The video id goes in the name so the same video always produces the same key, which is
+    // what lets the desktop app answer "already prepared" the second time he drops it.
+    let host = 'tab', vid = '';
+    try {
+      const u = new URL(tab.url);
+      host = u.hostname.replace(/^www\./, '') || 'tab';
+      const v = u.searchParams.get('v');
+      if (v) vid = '-' + v.slice(0, 11);
+    } catch {}
     const d = new Date();
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
-    const filename = `voice-left-${host}-${stamp}.webm`;
+    const filename = `voice-left-${host}${vid}-${stamp}.webm`;
     const msg = { target: 'offscreen', type: 'record-start', streamId, filename };
     try { await chrome.runtime.sendMessage(msg); }
     catch (e) { await new Promise((r) => setTimeout(r, 150)); await chrome.runtime.sendMessage(msg); }

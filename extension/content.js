@@ -1,4 +1,5 @@
-// The button he asked for, in the player's own control bar next to the gear, on YouTube only.
+// The button he asked for, in the player's own control bar next to the volume button, on YouTube
+// only, because that is where a person is already thinking about sound.
 // It never starts on its own: one press starts it for this tab, another press stops it.
 const BTN_ID = 'voice-left-btn';
 
@@ -44,8 +45,10 @@ function place() {
   const bar = document.querySelector('.ytp-right-controls');
   if (!bar || bar.querySelector('#' + BTN_ID)) return;
   const b = makeButton();
-  const gear = bar.querySelector('.ytp-settings-button');
-  if (gear && gear.parentNode === bar) bar.insertBefore(b, gear);
+  // Next to the volume control, which is where the user already is when they think about sound.
+  const anchor = bar.querySelector('.ytp-volume-panel') || bar.querySelector('.ytp-mute-button')
+    || bar.querySelector('.ytp-settings-button');
+  if (anchor && anchor.parentNode === bar) bar.insertBefore(b, anchor);
   else bar.insertBefore(b, bar.firstChild);
   sync();
 }
