@@ -1,7 +1,7 @@
 {
   "name": "voice-left",
   "productName": "Voice Left",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Takes the music out of the video you are watching and keeps the voices. Everything runs on your own machine.",
   "main": "main.js",
   "type": "module",
@@ -14,8 +14,8 @@
     "electron-builder": "^25.1.8"
   },
   "dependencies": {
-    "onnxruntime-web": "^1.31.1",
-    "mp4box": "^0.5.3"
+    "mp4box": "^0.5.3",
+    "onnxruntime-web": "^1.31.1"
   },
   "build": {
     "appId": "com.voiceleft.app",
