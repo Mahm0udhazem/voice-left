@@ -9,6 +9,7 @@ import { processFile } from './core/process-file.mjs';
 import { processWithEngine } from './core/engine.mjs';
 import { checkForUpdate, downloadUpdate } from './updater.js';
 import { probeCodecs } from './core/codecs.mjs';
+import { probeContainer } from './core/probe.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // in a packaged app the brand sits inside the app and the two big trees sit
@@ -115,13 +116,19 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 
 ipcMain.handle('codecs', () => probeCodecs());
 
+// Look inside the file as soon as it is chosen, so an unreadable codec is named before the
+// progress bar starts rather than after it finishes.
+ipcMain.handle('probe', (_e, file) => { try { return probeContainer(file); } catch (e) { return { ok: true, warning: '', error: String(e && e.message || e) }; } });
+
 ipcMain.handle('brand', () => JSON.parse(fs.readFileSync(path.join(APP, 'brand', 'brand.json'), 'utf8')));
 
 ipcMain.handle('pick-file', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'Choose a video',
     properties: ['openFile'],
-    filters: [{ name: 'Video', extensions: ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'avi'] }],
+    // The formats the program can decode itself. MKV and AVI are left out on purpose: they
+    // need ffmpeg, which this program no longer requires, so offering them invites a failure.
+    filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'm4v', 'webm'] }, { name: 'All files', extensions: ['*'] }],
   });
   return r.canceled ? null : r.filePaths[0];
 });
