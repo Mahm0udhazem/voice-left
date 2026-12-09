@@ -1,0 +1,92 @@
+// The window. All the work happens in the main process; this file only drives
+// the UI and shows the two brand button states the designer supplied.
+let input = null, output = null, processed = null, brand = null, showingProcessed = true;
+
+const $ = (id) => document.getElementById(id);
+
+async function boot() {
+  brand = await window.vl.brand();
+  $('name').textContent = brand.name;
+  $('tagline').textContent = brand.tagline.en;
+  $('mark').src = '../brand/icons/icon128.png';
+  $('btn-img').src = '../brand/button-on@3x.png';
+  document.title = brand.name;
+}
+
+$('tab-files').onclick = () => {
+  $('tab-files').classList.add('on'); $('tab-browser').classList.remove('on');
+  $('pane-files').classList.remove('hidden'); $('pane-browser').classList.add('hidden');
+};
+$('tab-browser').onclick = () => {
+  $('tab-browser').classList.add('on'); $('tab-files').classList.remove('on');
+  $('pane-browser').classList.remove('hidden'); $('pane-files').classList.add('hidden');
+};
+$('open-release').onclick = () => window.vl.openExternal('https://github.com/Mahm0udhazem/voice-left/releases/latest');
+
+async function choose() {
+  const p = await window.vl.pickFile();
+  if (!p) return;
+  input = p;
+  output = p.replace(/\.[^.]+$/, '') + ' - voice left.mp4';
+  $('drop').textContent = p.split('/').pop();
+  $('go').disabled = false;
+  $('status').textContent = '';
+  $('player').classList.add('hidden');
+  $('done-row').classList.add('hidden');
+}
+$('drop').onclick = choose;
+$('drop').addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
+$('drop').addEventListener('dragleave', () => $('drop').classList.remove('over'));
+$('drop').addEventListener('drop', async (e) => {
+  e.preventDefault(); $('drop').classList.remove('over');
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f) return;
+  input = window.vl.pathFor ? window.vl.pathFor(f) : f.path;
+  output = input.replace(/\.[^.]+$/, '') + ' - voice left.mp4';
+  $('drop').textContent = input.split('/').pop();
+  $('go').disabled = false;
+});
+
+$('go').onclick = async () => {
+  const dest = await window.vl.pickOutput(output);
+  if (!dest) return;
+  output = dest;
+  $('go').disabled = true;
+  $('status').textContent = 'working...';
+  const t0 = Date.now();
+  try {
+    const r = await window.vl.process({ input, output });
+    processed = output;
+    $('status').textContent = '';
+    $('done').textContent = `${r.seconds.toFixed(0)} s of audio in ${(r.wallMs / 1000).toFixed(1)} s, ${r.modelMsPerFrame.toFixed(1)} ms per 10 ms frame`;
+    $('done-row').classList.remove('hidden');
+    $('prog').style.width = '100%';
+    showVideo(true);
+  } catch (e) {
+    $('status').textContent = 'failed: ' + (e && e.message ? e.message : e);
+    $('go').disabled = false;
+  }
+};
+$('reveal').onclick = () => window.vl.reveal(processed);
+
+function showVideo(processedFirst) {
+  showingProcessed = processedFirst;
+  const v = $('video');
+  v.src = 'file://' + encodeURI(showingProcessed ? processed : input);
+  $('player').classList.remove('hidden');
+  $('btn-img').src = showingProcessed ? '../brand/button-on@3x.png' : '../brand/button-off@3x.png';
+  $('badge').classList.toggle('hidden', !showingProcessed);
+  v.play().catch(() => {});
+}
+
+// The button is a comparison switch: the processed file, then the original, so
+// the difference is audible in one click.
+$('toggle').onclick = () => {
+  if (!processed) return;
+  const t = $('video').currentTime;
+  showVideo(!showingProcessed);
+  $('video').currentTime = t;
+};
+
+window.vl.onProgress((s) => { $('status').textContent = `working... ${s.toFixed(0)} s of audio`; });
+boot();
