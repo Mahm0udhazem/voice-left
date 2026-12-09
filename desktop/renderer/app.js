@@ -15,7 +15,8 @@ async function boot() {
   const note = document.getElementById('codec-note');
   note.textContent = c.message;
   note.classList.remove('hidden');
-  if (!c.ok) { note.style.borderColor = '#fa5c5c'; document.getElementById('go').disabled = true; }
+  // No ffmpeg is no longer a reason to stop: the engine inside the app decodes and encodes.
+  if (!c.ok) { note.style.borderColor = '#3a3a4a'; }
 }
 
 $('tab-files').onclick = () => {
