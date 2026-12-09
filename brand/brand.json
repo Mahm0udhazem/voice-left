@@ -1,0 +1,13 @@
+{
+  "name": "Voice Left",
+  "version": "0.1.0",
+  "tagline": {
+    "en": "Takes the music out of a video and keeps the voices, on your own machine.",
+    "ar": "بيشيل الموسيقى من الفيديو ويسيب الأصوات، على جهازك."
+  },
+  "description": "Takes the music out of the video you are watching and keeps the voices. Everything runs on your own machine.",
+  "labels": {
+    "off": "Remove music",
+    "on": "Music removed"
+  }
+}
