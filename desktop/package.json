@@ -58,10 +58,12 @@
     },
     "mac": {
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ],
       "icon": "../brand/icon.icns",
-      "category": "public.app-category.video"
+      "category": "public.app-category.video",
+      "identity": null
     },
     "linux": {
       "target": [
@@ -76,6 +78,8 @@
         "owner": "Mahm0udhazem",
         "repo": "voice-left"
       }
-    ]
-  }
+    ],
+    "artifactName": "voice-left-${version}-${os}-${arch}.${ext}"
+  },
+  "author": "Mahmoud hazem"
 }
