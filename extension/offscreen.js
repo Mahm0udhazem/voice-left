@@ -4,6 +4,7 @@
 // worklet does the STFT/ISTFT on the audio thread, so the two run in parallel.
 let ctx = null, captureNode = null, enhanceNode = null, stream = null;
 let sess = null, stateTensor = null, queue = [], busy = false;
+let starting = false, stopping = false, lastError = null, captureEnded = false;
 let lastStats = null;
 // How deep the playout buffer has to be is decided from the machine's own speed, once, in the
 // first second of audio. After that the worklet runs a fixed schedule: the depth never grows
@@ -41,6 +42,16 @@ async function pump() {
       for (let i = 0; i < BINS; i++) { spec[2 * i] = d.re[i]; spec[2 * i + 1] = d.im[i]; }
       const inSpec = new ort.Tensor('float32', spec, [1, 1, BINS, 2]);
       const r = await sess.run({ spec: inSpec, state_in: stateTensor });
+      const took = performance.now() - t0;
+      if (took > 1000) {
+        // One frame taking a second means the session is gone, not slow. Rebuild it, because a
+        // dead session is silence for good and looks exactly like a quiet video.
+        lastError = `model frame took ${Math.round(took)} ms, rebuilding`;
+        tellWorker('error', { message: lastError, stage: 'model' });
+        sess = null; stateTensor = null; queue = [];
+        try { await loadModel(); } catch (e) { lastError = 'model reload failed: ' + e; tellWorker('error', { message: lastError, stage: 'model' }); }
+        break;
+      }
       // copy: onnxruntime-web reuses its output buffers between runs
       stateTensor.data.set(new Float32Array(r.state_out.data));
       const o = r.spec_e.data;
@@ -59,13 +70,37 @@ async function pump() {
       }
     }
   } catch (e) {
-    window.__error = String(e);
+    lastError = e && e.message ? e.message : String(e);
+    window.__error = lastError;
+    tellWorker('error', { message: lastError, stage: 'model' });
     console.error('model loop', e);
   }
   busy = false;
 }
 
+function tellWorker(type, payload) {
+  try { chrome.runtime.sendMessage({ target: 'worker', type, payload }); } catch {}
+}
+
 async function start(streamId) {
+  if (starting) return;
+  starting = true;
+  lastError = null; captureEnded = false;
+  try {
+    await startInner(streamId);
+  } catch (e) {
+    // A start that dies halfway leaves the tab captured and silent, so it has to be visible
+    // rather than a console line nobody reads.
+    lastError = e && e.message ? e.message : String(e);
+    window.__error = lastError;
+    tellWorker('error', { message: lastError, stage: 'start' });
+    stop();
+  } finally {
+    starting = false;
+  }
+}
+
+async function startInner(streamId) {
   stop();
   inferMs = []; depthSent = false; droppedBacklog = 0; playhead = -1; lastForward = 0;
   ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
@@ -80,6 +115,17 @@ async function start(streamId) {
     video: false,
   });
   const src = ctx.createMediaStreamSource(stream);
+  captureNode = src;
+  // Chrome can end a tab capture on its own: tab closed, capture revoked, some navigations.
+  // Without this the extension sits at ON with nothing to play and no way back but a toggle.
+  for (const t of stream.getTracks()) {
+    t.addEventListener('ended', () => {
+      if (stopping) return;               // our own stop() ends the track too; that is not a hang
+      captureEnded = true;
+      tellWorker('capture-ended', {});
+      stop();
+    });
+  }
   enhanceNode = new AudioWorkletNode(ctx, 'enhance', {
     numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2],
   });
@@ -114,12 +160,14 @@ async function start(streamId) {
 }
 
 function stop() {
+  stopping = true;
   try { captureNode && captureNode.disconnect(); } catch {}
   try { enhanceNode && enhanceNode.disconnect(); } catch {}
   try { stream && stream.getTracks().forEach(t => t.stop()); } catch {}
   try { ctx && ctx.close(); } catch {}
   captureNode = enhanceNode = stream = ctx = null;
   queue = []; busy = false;
+  setTimeout(() => { stopping = false; }, 0);   // the ended events fire synchronously above
 }
 
 chrome.runtime.onMessage.addListener((msg) => {
@@ -127,4 +175,11 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === 'start') start(msg.streamId);
   if (msg.type === 'stop') stop();
   if (msg.type === 'stats') window.__replyStats && window.__replyStats(lastStats);
+  if (msg.type === 'state') {
+    const reply = {
+      ready: !!window.__ready, ctxState: window.__ctxState || null,
+      stats: lastStats, error: lastError, captureEnded, depth: window.__depth || null,
+    };
+    try { chrome.runtime.sendMessage({ target: 'worker', type: 'state', payload: reply }); } catch {}
+  }
 });

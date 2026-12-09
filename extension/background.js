@@ -44,12 +44,40 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((msg) => {
+// What the last run left behind, so the panel can show the truth instead of guessing.
+let lastState = null, lastError = null, captureEnded = false;
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg && msg.target === 'bg' && msg.type === 'state') {
+    // the panel asks; nudge the offscreen page to answer with fresh numbers
+    try { chrome.runtime.sendMessage({ target: 'offscreen', type: 'state' }); } catch {}
+    reply({ activeTabId, stats: lastState, error: lastError, captureEnded });
+    return true;
+  }
+  if (msg && msg.target === 'worker' && msg.type === 'error') {
+    lastError = (msg.payload && msg.payload.message) || 'unknown error';
+    chrome.action.setBadgeText({ text: 'ERR' }).catch(() => {});
+    chrome.action.setTitle({ title: `Voice Left: stopped - ${lastError}` }).catch(() => {});
+    return;
+  }
+  if (msg && msg.target === 'worker' && msg.type === 'capture-ended') {
+    captureEnded = true;
+    activeTabId = null;
+    chrome.action.setBadgeText({ text: '' }).catch(() => {});
+    chrome.action.setTitle({ title: 'Voice Left: the tab stopped sharing its sound. Press the button again.' }).catch(() => {});
+    return;
+  }
+  if (msg && msg.target === 'worker' && msg.type === 'state') {
+    lastState = msg.payload || null;
+    return;
+  }
   if (msg && msg.target === 'worker' && msg.type === 'stats') {
     // One glance should answer "is this machine keeping up?", because that single fact decides
     // whether the sound is clean. The raw numbers follow it, because they are what tells us
     // whether a cheaper path is needed.
     const s = msg.payload || {};
+    lastState = s;
+    lastError = null;
     const parts = [];
     if (s.modelMs != null) {
       const verdict =
