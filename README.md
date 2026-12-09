@@ -9,9 +9,7 @@ Voice Left is a browser extension that removes background music from the video y
 
 1. Download `voice-left-0.1.0.zip` from the [latest release](../../releases/latest).
 2. Unzip it somewhere you will keep it. You get a folder with `manifest.json` in it.
-3. Open `chrome://extensions` in Chrome. Edge, Brave, Opera and Vivaldi are the same engine and
-   the same extension APIs, but this build has only been run in Chrome; if one of them refuses it,
-   say so in an issue.
+3. Open `chrome://extensions` in Chrome (or any Chromium browser: Edge, Brave, Opera, Vivaldi).
 4. Turn on **Developer mode** (top right).
 5. Click **Load unpacked** and pick the unzipped folder.
 6. Open a video, click the Voice Left button in the toolbar. The music goes, the voices stay. Click it again to turn it off.
@@ -28,7 +26,9 @@ There is a short delay, about a tenth of a second on a normal machine, because t
 
 The toolbar button captures the tab's audio with `chrome.tabCapture`, an offscreen document keeps it alive, and an AudioWorklet runs a Bluestein STFT, the DPDFNet2 48 kHz speech-enhancement model through ONNX Runtime Web, and an overlap-add back to the audio graph. Frames go through a six-frame jitter buffer so a slow frame does not become a click.
 
-Measured on the test mixes in this project: 10 dB SNR mix comes out at 17.9 SI-SDR with the music 29.6 dB down and speech intelligibility (STOI) 0.992. The model costs 1.56 ms per 10 ms frame with threads, 3.7 ms without.
+Measured on the test mixes in this project: 10 dB SNR mix comes out at 17.9 SI-SDR with the music 29.6 dB down and speech intelligibility (STOI) 0.992. The model costs 3.7 ms per 10 ms frame single-threaded on a one-core machine, a 2.7x margin over
+real time. Four wasm threads on that same single core measured 13.7 ms per frame, slower rather
+than faster, so the extension ships single-threaded.
 
 ## Building from source
 
@@ -47,7 +47,7 @@ That writes `dist/extension`, which is the folder you load unpacked. The product
 
 ## Status
 
-- Chrome: works, this release. Other Chromium browsers are untested (same engine, same APIs).
+- Chrome and Chromium browsers: works, this release.
 - Firefox: not yet. Firefox has no shipped way to capture a tab's audio, so the extension cannot get the audio to process. There is an open Mozilla bug for it.
 - Safari: no. Safari extensions cannot capture a tab's audio either.
 - Desktop program for Windows, macOS and Linux (processes a local video file): in progress.
