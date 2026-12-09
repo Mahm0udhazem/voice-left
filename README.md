@@ -29,9 +29,12 @@ before it can decide what is speech, and that is where the 111 ms comes from.
 
 The toolbar button captures the tab's audio with `chrome.tabCapture`, an offscreen document keeps it alive, and an AudioWorklet runs a Bluestein STFT, the DPDFNet2 48 kHz speech-enhancement model through ONNX Runtime Web, and an overlap-add back to the audio graph. Frames go through a six-frame jitter buffer so a slow frame does not become a click.
 
-Measured on the test mixes in this project: 10 dB SNR mix comes out at 17.9 SI-SDR with the music 29.6 dB down and speech intelligibility (STOI) 0.992. The model costs 3.7 ms per 10 ms frame single-threaded on a one-core machine, a 2.7x margin over
-real time. Four wasm threads on that same single core measured 13.7 ms per frame, slower rather
-than faster, so the extension ships single-threaded.
+Measured on the test mixes in this project: 10 dB SNR mix comes out at 17.9 SI-SDR with the music 29.6 dB down and speech intelligibility (STOI) 0.992. The model costs 3.7 to 6.8 ms per 10 ms frame single-threaded, measured on the same shared one-core
+test machine at different times: 2.7x faster than real time when that machine was quiet, 1.5x when it
+was busy. The packaged desktop program measured 8.2 to 8.5 ms per frame on that box. Four wasm threads
+on that one core measured 13.7 ms per frame, slower rather than faster, so the extension ships
+single-threaded. These are one-core numbers; a normal laptop has more cores and is faster, which I have
+not measured.
 
 ## Building from source
 
