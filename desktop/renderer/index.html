@@ -48,6 +48,11 @@
   code { background: #262634; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
   a { color: var(--violet); }
   .hidden { display: none; }
+  /* the update bar: quiet until there is something to say */
+  footer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           border-top: 1px solid var(--line); padding: 12px 24px; }
+  footer .bar { flex: 1 1 160px; max-width: 220px; margin: 0; }
+  #ver { margin-left: auto; }
 </style>
 </head>
 <body>
@@ -57,6 +62,7 @@
     <h1 id="name">Voice Left</h1>
     <div class="tag" id="tagline"></div>
   </div>
+  <span class="muted" id="ver"></span>
 </header>
 
 <nav>
@@ -112,6 +118,12 @@
     </div>
   </section>
 </main>
+
+<footer id="update-bar" class="hidden">
+  <span class="muted" id="update-text"></span>
+  <button class="ghost hidden" id="update-go">Download the update</button>
+  <div class="bar hidden" id="update-prog-wrap"><i id="update-prog"></i></div>
+</footer>
 
 <script src="app.js"></script>
 </body>
