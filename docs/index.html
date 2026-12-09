@@ -54,10 +54,11 @@
       <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0" target="_blank" rel="noopener">release v0.1.0</a></p>
 
       <dl class="stats">
-        <div class="stat"><dt>111 ms</dt><dd>111 ms is what the processing itself adds, measured by lining the pipeline’s output up against its own input, and it is the same on any machine. The full path, from the video’s audio going in to it coming out of your speakers, measured 249 ms on a one-core test machine, where the browser’s audio thread could not keep up. So 111 ms is the processing cost, not a promise about the whole path.</dd></div>
+        <div class="stat"><dt>111 ms</dt><dd>what the processing itself adds, measured against the pipeline’s own input. The same on any machine.</dd></div>
         <div class="stat"><dt>3.7 ms</dt><dd>what the model costs for every 10 ms of audio, single-threaded on one core.</dd></div>
         <div class="stat"><dt>0</dt><dd>requests to any server, ever.</dd></div>
       </dl>
+      <p class="stats__note">The full path, from the video’s audio going in to it coming out of your speakers, measured 249 ms on a one-core test machine, where the browser’s audio thread could not keep up. So 111 ms is the processing cost, not a promise about the whole path.</p>
     </div>
 
     <div class="hero__art" aria-hidden="true">
@@ -224,10 +225,11 @@
       <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left" target="_blank" rel="noopener">الكود على جيت هاب</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.0" target="_blank" rel="noopener">الإصدار 0.1.0</a></p>
 
       <dl class="stats">
-        <div class="stat"><dt>111 مللي ثانية</dt><dd>الـ 111 مللي ثانية دي اللي المعالجة نفسها بتزوّده، مقاس بمقارنة خرج البايبلاين بمدخله، وهو نفس الرقم على أي جهاز. المسار الكامل، من الصوت وهو داخل لحد ما يطلع من السماعات، اتقاس 249 مللي ثانية على جهاز اختبار بنواة واحدة، المتصفح فيه مكانش قادر يلحق. يعني 111 مللي ثانية تكلفة المعالجة، مش وعد عن المسار كله.</dd></div>
+        <div class="stat"><dt>111 مللي ثانية</dt><dd>اللي المعالجة نفسها بتزوّده، مقاس على مدخل البايبلاين نفسه. ونفس الرقم على أي جهاز.</dd></div>
         <div class="stat"><dt>3.7 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، على نواة واحدة وبخيط واحد.</dd></div>
         <div class="stat"><dt>صفر</dt><dd>طلبات لأي سيرفر، ولا مرة.</dd></div>
       </dl>
+      <p class="stats__note">المسار الكامل، من الصوت وهو داخل لحد ما يطلع من السماعات، اتقاس 249 مللي ثانية على جهاز اختبار بنواة واحدة، المتصفح فيه مكانش قادر يلحق. يعني 111 مللي ثانية تكلفة المعالجة، مش وعد عن المسار كله.</p>
     </div>
 
     <div class="hero__art" aria-hidden="true">
