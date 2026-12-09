@@ -8,7 +8,7 @@
 import { execFile } from 'node:child_process';
 
 const run = (cmd, args) => new Promise((res) => {
-  execFile(cmd, args, { timeout: 5000 }, (err, stdout) => res(err ? null : String(stdout)));
+  execFile(cmd, args, { timeout: 5000, windowsHide: true }, (err, stdout) => res(err ? null : String(stdout)));
 });
 
 // Said once, plainly, and not as a warning: this is what the program does, not a limitation.
