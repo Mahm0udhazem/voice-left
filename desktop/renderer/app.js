@@ -106,10 +106,11 @@ $('go').onclick = async () => {
     $('prog').style.width = '100%';
     showVideo(true);
   } catch (e) {
+    // The program decodes with its own decoder, so a failure here is about the file, not about
+    // something missing from the machine. Never word it as an install step.
     const msg = String(e && e.message || e);
-    $('status').textContent = /ENOENT|ffmpeg/i.test(msg)
-      ? 'This machine has no ffmpeg, so nothing can be decoded. See the note above.'
-      : 'failed: ' + msg;
+    console.log('process failed:', msg);
+    $('status').textContent = 'That file could not be opened. Nothing needs to be installed; an MP4 or a WebM will work.';
     $('go').disabled = false;
   }
 };
