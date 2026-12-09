@@ -90,7 +90,11 @@ console.log(`vendor/ <- onnxruntime-web@${ORT} (${WANT_VENDOR.length} files)`);
 
 if (!existsSync(join('models', 'dpdfnet2_48khz_hr.onnx'))) {
   const rel = await getJson(`https://api.github.com/repos/${REPO}/releases`);
-  const asset = rel.flatMap((r) => r.assets || []).find((a) => /^voice-left-.*\.zip$/.test(a.name));
+  // Only the extension zip carries models/. The mac assets are zips too now, so match by
+  // exclusion rather than by a pattern that catches them.
+  const asset = rel
+    .flatMap((r) => r.assets || [])
+    .find((a) => /\.zip$/.test(a.name) && !/-(mac|win|linux)/.test(a.name));
   if (!asset) throw new Error('no release zip to take the weights from');
   const zip = unzip(await get(asset.browser_download_url));
   let n = 0;
