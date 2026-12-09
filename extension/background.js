@@ -46,6 +46,15 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg && msg.target === 'worker' && msg.type === 'stats') {
-    console.log('[offscreen stats]', msg.payload);
+    // The numbers that decide whether this machine can keep up, on the toolbar tooltip so they
+    // can be read without a debugger: ms per 10 ms frame, and how much has been skipped.
+    const s = msg.payload || {};
+    const parts = [];
+    if (s.modelMs != null) parts.push(`${s.modelMs} ms per 10 ms frame`);
+    if (s.dropped) parts.push(`${s.dropped} gaps`);
+    if (s.skipped) parts.push(`${s.skipped} skips`);
+    if (s.latencyMs) parts.push(`${s.latencyMs} ms behind the picture`);
+    chrome.action.setTitle({ title: parts.length ? `Voice Left: ${parts.join(', ')}` : 'Voice Left' }).catch(() => {});
+    console.log('[voice left stats]', s);
   }
 });
