@@ -20,27 +20,50 @@
   },
   "build": {
     "asarUnpack": [
-      "**/node_modules/onnxruntime-node/**"
+      "**/node_modules/onnxruntime-node/bin/**"
     ],
     "win": {
       "files": [
         "!**/node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**",
         "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/DirectML.dll",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/dxcompiler.dll"
-      ]
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/*/dxcompiler.dll",
+        "!**/node_modules/onnxruntime-web/dist/*.wasm",
+        "!**/node_modules/onnxruntime-web/dist/*.map"
+      ],
+      "icon": "../brand/icon.ico"
     },
     "mac": {
       "files": [
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}/**"
-      ]
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}/**",
+        "!**/node_modules/onnxruntime-web/dist/*.wasm",
+        "!**/node_modules/onnxruntime-web/dist/*.map"
+      ],
+      "icon": "../brand/icon.icns"
     },
     "linux": {
       "files": [
         "!**/node_modules/onnxruntime-node/bin/napi-v6/{win32,darwin}/**",
         "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_cuda.so",
-        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_tensorrt.so"
-      ]
-    }
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_tensorrt.so",
+        "!**/node_modules/onnxruntime-web/dist/*.wasm",
+        "!**/node_modules/onnxruntime-web/dist/*.map"
+      ],
+      "icon": "../brand/icons"
+    },
+    "extraResources": [
+      {
+        "from": "../models",
+        "to": "models"
+      },
+      {
+        "from": "../vendor",
+        "to": "vendor"
+      },
+      {
+        "from": "../extension",
+        "to": "extension"
+      }
+    ]
   },
   "author": "Mahmoud hazem"
 }
