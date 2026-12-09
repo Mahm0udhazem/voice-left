@@ -66,12 +66,18 @@ function makeMedia() {
 
 // One chooser for both the window and the command line: use ffmpeg when it is there,
 // otherwise do it all in the app.
+// The program does the work itself: the decoder it needs is the one inside the runtime it is built
+// on, so nothing has to be installed on the machine. ffmpeg is kept only as a fallback for a file
+// the engine cannot open, never as the first choice.
 async function processAny(input, output, opts) {
-  const codecs = await probeCodecs();
-  if (codecs.ok) return processFile(input, output, opts);
   const media = await makeMedia();
   try {
     return await processWithEngine({ input, output, media, ...opts });
+  } catch (e) {
+    const codecs = await probeCodecs();
+    if (!codecs.ok) throw e;
+    console.log(`engine could not read this file (${e && e.message}), using the ffmpeg on this machine`);
+    return processFile(input, output, opts);
   } finally {
     media.close();
   }
