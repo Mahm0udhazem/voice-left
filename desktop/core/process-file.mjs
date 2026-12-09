@@ -63,7 +63,7 @@ async function makeSession(modelFile, stateFile) {
  * @param {Float32Array} pcm
  * @returns {Promise<{pcm: Float32Array, seconds: number, wall: number, frames: number, modelMsPerFrame: number}>}
  */
-export async function runModel(pcm, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
+export async function runModel(pcm, { onProgress = () => {}, shouldStop = () => false, modelDir, workletDir, vendorDir } = {}) {
   const models = modelDir || path.join(ROOT, 'models');
   const ext = workletDir || path.join(ROOT, 'extension');
   if (vendorDir) ort.env.wasm.wasmPaths = path.join(vendorDir) + path.sep;
@@ -100,14 +100,18 @@ export async function runModel(pcm, { onProgress = () => {}, modelDir, workletDi
     out.set(outL.subarray(0, Math.min(QUANTUM, total - written)), written);
     written += QUANTUM;
     globalThis.currentTime += QUANTUM / SR;
-    if (written % (SR * 5) < QUANTUM) onProgress(written / SR);
+    if (written % (SR * 5) < QUANTUM) onProgress(Math.min(written / SR, pcm.length / SR), pcm.length / SR);
   }
 
   for (let off = 0; off < pcm.length; off += QUANTUM) {
+    if (shouldStop()) { const e = new Error('cancelled'); e.code = 'cancelled'; throw e; }
     for (let i = 0; i < QUANTUM; i++) { const v = off + i < pcm.length ? pcm[off + i] : 0; L[i] = v; R[i] = v; }
     await quantum();
   }
-  for (let k = 0; k < 40; k++) { L.fill(0); R.fill(0); await quantum(); }
+  for (let k = 0; k < 40; k++) {
+    if (shouldStop()) { const e = new Error('cancelled'); e.code = 'cancelled'; throw e; }
+    L.fill(0); R.fill(0); await quantum();
+  }
 
   const wall = (Date.now() - t0) / 1000;
   return {

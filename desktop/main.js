@@ -46,6 +46,7 @@ function makeMedia() {
       if (msg.ok) p.res(msg); else p.rej(new Error(msg.error || 'media window failed'));
     };
     ipcMain.on('decoded', (_e, m) => settle(m, 'decode'));
+    ipcMain.on('inspected', (_e, m) => settle(m, 'inspect'));
     ipcMain.on('encoded', (_e, m) => settle(m, 'encode'));
     const call = (channel, payload) => new Promise((res, rej) => {
       const id = ++seq;
@@ -53,6 +54,7 @@ function makeMedia() {
       w.webContents.send(channel, { id, ...payload });
     });
     w.webContents.once('did-finish-load', () => resolve({
+      inspect: (file) => call('inspect', { file }),
       decode: async (file) => {
         const m = await call('decode', { file });
         return { pcm: new Float32Array(m.pcm), seconds: m.seconds };
@@ -70,6 +72,10 @@ function makeMedia() {
 // The program does the work itself: the decoder it needs is the one inside the runtime it is built
 // on, so nothing has to be installed on the machine. ffmpeg is kept only as a fallback for a file
 // the engine cannot open, never as the first choice.
+// Cancelling is checked inside the model loop every 128 samples, so a cancel lands within a
+// frame rather than at the end of the file.
+let cancelRequested = false;
+
 async function processAny(input, output, opts) {
   const media = await makeMedia();
   try {
@@ -122,13 +128,25 @@ ipcMain.handle('probe', (_e, file) => { try { return probeContainer(file); } cat
 
 ipcMain.handle('brand', () => JSON.parse(fs.readFileSync(path.join(APP, 'brand', 'brand.json'), 'utf8')));
 
+ipcMain.handle('inspect', async (_e, file) => {
+  const media = await makeMedia();
+  try { return await media.inspect(file); } finally { media.close(); }
+});
+
+ipcMain.handle('cancel', () => { cancelRequested = true; return { ok: true }; });
+
 ipcMain.handle('pick-file', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'Choose a video',
     properties: ['openFile'],
     // The formats the program can decode itself. MKV and AVI are left out on purpose: they
     // need ffmpeg, which this program no longer requires, so offering them invites a failure.
-    filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'm4v', 'webm'] }, { name: 'All files', extensions: ['*'] }],
+    filters: [
+      { name: 'Video or sound', extensions: ['mp4', 'mov', 'm4v', 'webm', 'opus', 'ogg', 'm4a', 'mp3', 'wav', 'aac'] },
+      { name: 'Video', extensions: ['mp4', 'mov', 'm4v', 'webm'] },
+      { name: 'Sound only', extensions: ['webm', 'opus', 'ogg', 'm4a', 'mp3', 'wav', 'aac'] },
+      { name: 'All files', extensions: ['*'] },
+    ],
   });
   return r.canceled ? null : r.filePaths[0];
 });
@@ -137,20 +155,34 @@ ipcMain.handle('pick-output', async (_e, suggested) => {
   const r = await dialog.showSaveDialog(win, {
     title: 'Save the video with the music removed',
     defaultPath: suggested,
-    filters: [{ name: 'Video', extensions: ['mp4'] }],
+    filters: [{ name: 'Video or sound', extensions: ['mp4', 'wav'] }, { name: 'Video', extensions: ['mp4'] }, { name: 'Sound', extensions: ['wav'] }],
   });
   return r.canceled ? null : r.filePath;
 });
 
 ipcMain.handle('process', async (_e, { input, output }) => {
   const t0 = Date.now();
-  const r = await processAny(input, output, {
-    modelDir: path.join(RES, 'models'),
-    workletDir: path.join(RES, 'extension'),
-    vendorDir: path.join(RES, 'vendor'),
-    onProgress: (s) => win && win.webContents.send('progress', s),
-  });
-  return { ...r, wallMs: Date.now() - t0, output };
+  cancelRequested = false;
+  try {
+    const r = await processAny(input, output, {
+      modelDir: path.join(RES, 'models'),
+      workletDir: path.join(RES, 'extension'),
+      vendorDir: path.join(RES, 'vendor'),
+      shouldStop: () => cancelRequested,
+      // the window needs both numbers to show a share and a time left, not a bare counter
+      onProgress: (s, total) => win && win.webContents.send('progress', { s, total }),
+    });
+    return { ...r, wallMs: Date.now() - t0, output };
+  } catch (e) {
+    if (e && e.code === 'cancelled') {
+      // a half-written file left behind looks like a finished one, so it goes
+      try { fs.rmSync(output, { force: true }); } catch {}
+      return { cancelled: true, output };
+    }
+    throw e;
+  } finally {
+    cancelRequested = false;
+  }
 });
 
 ipcMain.handle('reveal', (_e, p) => shell.showItemInFolder(p));

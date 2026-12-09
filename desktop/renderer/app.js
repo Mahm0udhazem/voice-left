@@ -1,6 +1,7 @@
 // The window. All the work happens in the main process; this file only drives
 // the UI and shows the two brand button states the designer supplied.
 let input = null, output = null, processed = null, brand = null, showingProcessed = true;
+let audioOnly = false, startedAt = 0;
 
 const $ = (id) => document.getElementById(id);
 // Windows paths use backslashes, so never split on '/'.
@@ -81,7 +82,21 @@ async function setInput(p) {
   const note = $('file-note');
   let r = null;
   try { r = await window.vl.probe(p); } catch { r = null; }
+  // A file with no picture gets a sound file back, and says so before the work starts rather
+  // than after: a .wav he can double-click, not a video with nowhere to put the sound.
+  audioOnly = false;
+  try {
+    const ins = await window.vl.inspect(p);
+    if (ins && ins.hasVideo === false) {
+      audioOnly = true;
+      output = p.replace(/\.[^.]+$/, '') + ' - voice left.wav';
+    }
+  } catch { audioOnly = false; }
   if (r && r.warning) { note.textContent = r.warning; note.classList.remove('hidden'); }
+  else if (audioOnly) {
+    note.textContent = 'This file has no picture in it, so the result is a sound file you can play anywhere.';
+    note.classList.remove('hidden');
+  }
   else { note.classList.add('hidden'); note.textContent = ''; }
 }
 
@@ -108,21 +123,37 @@ $('go').onclick = async () => {
   output = dest;
   $('go').disabled = true;
   $('status').textContent = 'working...';
+  $('cancel').classList.remove('hidden');
+  $('prog').style.width = '0%';
+  startedAt = Date.now();
   const t0 = Date.now();
   try {
     const r = await window.vl.process({ input, output });
+    $('cancel').classList.add('hidden');
+    if (r && r.cancelled) {
+      $('status').textContent = 'Stopped. Nothing was saved.';
+      $('go').disabled = false;
+      $('prog').style.width = '0%';
+      return;
+    }
     processed = output;
     $('status').textContent = '';
     $('done').textContent = `${r.seconds.toFixed(0)} s of audio in ${(r.wallMs / 1000).toFixed(1)} s, ${r.modelMsPerFrame.toFixed(1)} ms per 10 ms frame`;
     $('done-row').classList.remove('hidden');
     $('prog').style.width = '100%';
-    showVideo(true);
+    if (r && r.audioOnly) {
+      $('player').classList.add('hidden');
+      $('done').textContent += ' · saved as a sound file';
+    } else {
+      showVideo(true);
+    }
   } catch (e) {
     // The program decodes with its own decoder, so a failure here is about the file, not about
     // something missing from the machine. Never word it as an install step.
     const msg = String(e && e.message || e);
     console.log('process failed:', msg);
-    $('status').textContent = 'That file could not be opened. Nothing needs to be installed: an H.264 MP4 or a WebM will work.';
+    $('cancel').classList.add('hidden');
+    $('status').textContent = 'That file could not be opened. Nothing needs to be installed: an H.264 MP4, a WebM or an Opus file will work.';
     $('go').disabled = false;
   }
 };
@@ -147,5 +178,26 @@ $('toggle').onclick = () => {
   $('video').currentTime = t;
 };
 
-window.vl.onProgress((s) => { $('status').textContent = `working... ${s.toFixed(0)} s of audio`; });
+$('cancel').onclick = async () => {
+  $('cancel').disabled = true;
+  $('cancel').textContent = 'Stopping';
+  try { await window.vl.cancel(); } finally {
+    $('cancel').disabled = false;
+    $('cancel').textContent = 'Cancel';
+  }
+};
+
+// A share and a time left, from the machine's own speed on this file, because a bare counter is
+// what made the browser version feel stuck.
+window.vl.onProgress((p) => {
+  const s = typeof p === 'number' ? p : p.s;
+  const total = typeof p === 'number' ? 0 : p.total;
+  if (!total) { $('status').textContent = `working... ${s.toFixed(0)} s of audio`; return; }
+  const share = Math.max(0, Math.min(1, s / total));
+  $('prog').style.width = `${(share * 100).toFixed(1)}%`;
+  const elapsed = (Date.now() - startedAt) / 1000;
+  const left = s > 1 && elapsed > 1 ? (total - s) * (elapsed / s) : null;
+  const when = left == null ? '' : left >= 90 ? ` · about ${Math.round(left / 60)} min left` : ` · about ${Math.max(1, Math.round(left))} s left`;
+  $('status').textContent = `working... ${Math.round(share * 100)}%${when}`;
+});
 boot();

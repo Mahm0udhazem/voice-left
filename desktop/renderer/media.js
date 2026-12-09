@@ -65,6 +65,32 @@ async function encodeOpus(pcm, bitrate = 96000) {
   return { bytes: out.buffer, lengths: Array.from(lengths), duration: 960 };
 }
 
+// Chromium's own demuxer answers "is there a picture in this file", which decides whether the
+// result is a video with new sound or a sound file on its own.
+async function inspectFile(file) {
+  const buf = fs.readFileSync(file);
+  const url = URL.createObjectURL(new Blob([buf]));
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'metadata'; v.src = url;
+  const ok = await new Promise((res) => {
+    let done = false;
+    const finish = (r) => { if (!done) { done = true; res(r); } };
+    v.onloadedmetadata = () => finish(true);
+    v.onerror = () => finish(false);
+    setTimeout(() => finish(false), 5000);
+  });
+  const hasVideo = !!(ok && v.videoWidth > 0);
+  const seconds = Number.isFinite(v.duration) ? v.duration : 0;
+  try { v.removeAttribute('src'); v.load(); } catch {}
+  URL.revokeObjectURL(url);
+  return { hasVideo, seconds };
+}
+
+ipcRenderer.on('inspect', async (_e, { id, file }) => {
+  try { ipcRenderer.send('inspected', { id, ok: true, ...(await inspectFile(file)) }); }
+  catch (err) { ipcRenderer.send('inspected', { id, ok: false, error: String(err && err.message || err) }); }
+});
+
 ipcRenderer.on('decode', async (_e, { id, file }) => {
   try {
     const { pcm, seconds } = await decodeToPcm(file);

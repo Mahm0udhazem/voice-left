@@ -1,17 +1,34 @@
 // The path with no ffmpeg anywhere: the engine inside the app reads the audio, the model
-// cleans it, the engine encodes Opus, and core/opus.mjs writes the file with the original
-// video samples copied through.
+// cleans it, and the result goes out in a container he can open. With a picture in the file the
+// original video samples are copied through and Opus is added; without one, the answer is a WAV,
+// because that is the only sound format every desktop opens with nothing installed.
 //
 // `media` is supplied by main.js and is the hidden renderer window: it is the only place
 // Chromium's decoders and WebCodecs exist.
 import { runModel } from './process-file.mjs';
 import { muxOpus } from './opus.mjs';
+import { writeWav } from './wav.mjs';
 
-export async function processWithEngine({ input, output, media, onProgress = () => {}, modelDir, workletDir, vendorDir, bitrate = 96000 }) {
+export async function processWithEngine({ input, output, media, onProgress = () => {},
+                                          shouldStop = () => false, modelDir, workletDir, vendorDir,
+                                          bitrate = 96000 }) {
+  // Ask Chromium's own demuxer whether there is a picture, before any work: it decides what the
+  // output is, and a file with no picture must not be sent down the muxing path.
+  let info = { hasVideo: true };
+  try { info = await media.inspect(input); } catch { /* unknown: assume a picture, the muxer will say */ }
+
   const decoded = await media.decode(input);
   if (!decoded.seconds) throw new Error('no audio track was found in that file');
 
-  const r = await runModel(decoded.pcm, { onProgress, modelDir, workletDir, vendorDir });
+  const r = await runModel(decoded.pcm, { onProgress, shouldStop, modelDir, workletDir, vendorDir });
+
+  if (!info.hasVideo) {
+    const w = writeWav(output, r.pcm, 24000);
+    return {
+      seconds: r.seconds, wall: r.wall, frames: r.frames, modelMsPerFrame: r.modelMsPerFrame,
+      realtime: r.wall / r.seconds, engine: true, audioOnly: true, outSeconds: w.seconds,
+    };
+  }
 
   // a copy, so the IPC transfer does not carry the whole backing buffer
   const pcm = new Float32Array(r.pcm.length);
