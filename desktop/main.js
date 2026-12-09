@@ -6,6 +6,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { processFile } from './core/process-file.mjs';
+import { processWithEngine } from './core/engine.mjs';
 import { checkForUpdate, downloadUpdate } from './updater.js';
 import { probeCodecs } from './core/codecs.mjs';
 
@@ -26,6 +27,56 @@ function createWindow() {
   win.loadFile(path.join(HERE, 'renderer', 'index.html'));
 }
 
+
+// A hidden window with node integration, used only to reach Chromium's audio decoders and
+// WebCodecs. It loads one local file and talks to main over two channels.
+function makeMedia() {
+  return new Promise((resolve, reject) => {
+    const w = new BrowserWindow({
+      show: false,
+      webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false },
+    });
+    let seq = 0;
+    const waiting = new Map();
+    const settle = (msg, key) => {
+      const p = waiting.get(msg.id);
+      if (!p) return;
+      waiting.delete(msg.id);
+      if (msg.ok) p.res(msg); else p.rej(new Error(msg.error || 'media window failed'));
+    };
+    ipcMain.on('decoded', (_e, m) => settle(m, 'decode'));
+    ipcMain.on('encoded', (_e, m) => settle(m, 'encode'));
+    const call = (channel, payload) => new Promise((res, rej) => {
+      const id = ++seq;
+      waiting.set(id, { res, rej });
+      w.webContents.send(channel, { id, ...payload });
+    });
+    w.webContents.once('did-finish-load', () => resolve({
+      decode: async (file) => {
+        const m = await call('decode', { file });
+        return { pcm: new Float32Array(m.pcm), seconds: m.seconds };
+      },
+      encodeOpus: (pcmBuffer, bitrate) => call('encode', { pcm: pcmBuffer, bitrate }),
+      close: () => { try { w.destroy(); } catch {} },
+    }));
+    w.webContents.once('did-fail-load', (_e, code, desc) => reject(new Error('media window did not load: ' + desc)));
+    w.loadFile(path.join(HERE, 'renderer', 'media.html'));
+  });
+}
+
+// One chooser for both the window and the command line: use ffmpeg when it is there,
+// otherwise do it all in the app.
+async function processAny(input, output, opts) {
+  const codecs = await probeCodecs();
+  if (codecs.ok) return processFile(input, output, opts);
+  const media = await makeMedia();
+  try {
+    return await processWithEngine({ input, output, media, ...opts });
+  } finally {
+    media.close();
+  }
+}
+
 // Headless mode, used by the tests and by anyone who wants to batch a folder:
 //   voice-left --process in.mp4 out.mp4
 const cliAt = process.argv.indexOf('--process');
@@ -35,10 +86,7 @@ if (cliAt > 0 && process.argv.length > cliAt + 2) {
   const [input, output] = process.argv.slice(cliAt + 1, cliAt + 3);
   app.whenReady().then(async () => {
     try {
-      // Fail with the plain sentence, not with ffmpeg's own error further down.
-      const codecs = await probeCodecs();
-      if (!codecs.ok) throw new Error(codecs.message);
-      const r = await processFile(input, output, {
+      const r = await processAny(input, output, {
         modelDir: path.join(RES, 'models'),
         workletDir: path.join(RES, 'extension'),
         vendorDir: path.join(RES, 'vendor'),
@@ -83,7 +131,7 @@ ipcMain.handle('pick-output', async (_e, suggested) => {
 
 ipcMain.handle('process', async (_e, { input, output }) => {
   const t0 = Date.now();
-  const r = await processFile(input, output, {
+  const r = await processAny(input, output, {
     modelDir: path.join(RES, 'models'),
     workletDir: path.join(RES, 'extension'),
     vendorDir: path.join(RES, 'vendor'),
