@@ -20,7 +20,10 @@ Pin the extension to the toolbar first if you do not see the button.
 
 It separates speech from everything else, so music is removed, and so are explosions, applause, room tone and sound effects. It is built for talk: interviews, lectures, vlogs, reaction videos and streams where the music is the thing in the way. It is not a music remover that keeps the sound design.
 
-There is a short delay, about a tenth of a second on a normal machine, because the model needs to see a little of the audio before it can decide what is speech.
+The processing adds 111 ms of delay, measured by lining the pipeline's output up against its own input; the
+full path from the audio going in to it coming out of the speakers measured 249 ms on a one-core test
+machine, where the browser's audio thread could not keep up. The model needs to see a little of the audio
+before it can decide what is speech, and that is where the 111 ms comes from.
 
 ## How it works
 
