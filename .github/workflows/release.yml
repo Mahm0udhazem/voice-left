@@ -1,0 +1,56 @@
+# Builds everything a release needs, on the tag, on the three operating systems.
+# Never run yet: written so the first tag has a real chance, not proof it works.
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/fetch-binaries.mjs
+      - run: node tools/build.mjs
+      - name: Zip the extension
+        run: cd dist/extension && zip -r "$GITHUB_WORKSPACE/voice-left-${{ github.ref_name }}.zip" .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: voice-left-*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  desktop:
+    needs: extension
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/fetch-binaries.mjs
+      - run: node tools/build.mjs
+      - run: npm install --no-audit --no-fund
+        working-directory: desktop
+      - name: Build the installer
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/desktop/*.exe
+            dist/desktop/*.dmg
+            dist/desktop/*.AppImage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
