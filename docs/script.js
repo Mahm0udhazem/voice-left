@@ -4,6 +4,7 @@
 
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var demos = [];
 
   /* ---------------- language ---------------- */
   var TITLES = {
@@ -115,7 +116,6 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  var demos = [];
   var demoNodes = document.querySelectorAll('[data-demo]');
   for (var d = 0; d < demoNodes.length; d++) {
     demos.push(setupDemo(demoNodes[d]));
