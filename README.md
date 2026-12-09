@@ -56,7 +56,10 @@ That writes `dist/extension`, which is the folder you load unpacked. The product
 - Chrome and Chromium browsers: works, this release.
 - Firefox: not yet. Firefox has no shipped way to capture a tab's audio, so the extension cannot get the audio to process. There is an open Mozilla bug for it.
 - Safari: no. Safari extensions cannot capture a tab's audio either.
-- Desktop program for Windows, macOS and Linux (processes a local video file): in progress.
+- Desktop program (processes a local video file, writes the result out): a Linux build exists as a
+  [prerelease](../../releases/tag/v0.1.0-desktop). It is unsigned, so the system will warn about it, and it
+  needs ffmpeg on the machine to read the video: it does not ship a decoder for H.264 or AAC, see
+  [docs/CODECS.md](docs/CODECS.md). Windows and macOS installers are built by CI and not released yet.
 
 ## Licence
 
