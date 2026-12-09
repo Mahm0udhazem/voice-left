@@ -11,6 +11,11 @@ async function boot() {
   $('mark').src = '../brand/icons/icon128.png';
   $('btn-img').src = '../brand/button-on@3x.png';
   document.title = brand.name;
+  const c = await window.vl.codecs();
+  const note = document.getElementById('codec-note');
+  note.textContent = c.message;
+  note.classList.remove('hidden');
+  if (!c.ok) { note.style.borderColor = '#fa5c5c'; document.getElementById('go').disabled = true; }
 }
 
 $('tab-files').onclick = () => {
@@ -63,7 +68,10 @@ $('go').onclick = async () => {
     $('prog').style.width = '100%';
     showVideo(true);
   } catch (e) {
-    $('status').textContent = 'failed: ' + (e && e.message ? e.message : e);
+    const msg = String(e && e.message || e);
+    $('status').textContent = /ENOENT|ffmpeg/i.test(msg)
+      ? 'This machine has no ffmpeg, so nothing can be decoded. See the note above.'
+      : 'failed: ' + msg;
     $('go').disabled = false;
   }
 };
