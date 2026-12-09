@@ -13,8 +13,7 @@ async function boot() {
   document.title = brand.name;
   const c = await window.vl.codecs();
   const note = document.getElementById('codec-note');
-  // Only when there is something to say. On a normal machine there is not: the program decodes the
-  // video itself.
+  // One quiet line saying what the program does: it decodes the video itself, nothing to install.
   if (c.message) { note.textContent = c.message; note.classList.remove('hidden'); }
   // No ffmpeg is no longer a reason to stop: the engine inside the app decodes and encodes.
   if (!c.ok) { note.style.borderColor = '#3a3a4a'; }
