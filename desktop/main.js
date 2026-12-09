@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { processFile } from './core/process-file.mjs';
 import { checkForUpdate, downloadUpdate } from './updater.js';
+import { probeCodecs } from './core/codecs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // in a packaged app the brand sits inside the app and the two big trees sit
@@ -25,11 +26,35 @@ function createWindow() {
   win.loadFile(path.join(HERE, 'renderer', 'index.html'));
 }
 
+// Headless mode, used by the tests and by anyone who wants to batch a folder:
+//   voice-left --process in.mp4 out.mp4
+const cliAt = process.argv.indexOf('--process');
+if (cliAt > 0 && process.argv.length > cliAt + 2) {
+  const [input, output] = process.argv.slice(cliAt + 1, cliAt + 3);
+  app.whenReady().then(async () => {
+    try {
+      const r = await processFile(input, output, {
+        modelDir: path.join(RES, 'models'),
+        workletDir: path.join(RES, 'extension'),
+        vendorDir: path.join(RES, 'vendor'),
+        onProgress: (s) => process.stdout.write(`\r${s.toFixed(0)} s of audio`),
+      });
+      console.log(JSON.stringify({ ok: true, ...r, output }));
+      app.exit(0);
+    } catch (e) {
+      console.error(JSON.stringify({ ok: false, error: String(e && e.message || e) }));
+      app.exit(1);
+    }
+  });
+} else {
 app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}
+
+ipcMain.handle('codecs', () => probeCodecs());
 
 ipcMain.handle('brand', () => JSON.parse(fs.readFileSync(path.join(APP, 'brand', 'brand.json'), 'utf8')));
 
