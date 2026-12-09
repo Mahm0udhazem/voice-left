@@ -5,6 +5,7 @@
 let ctx = null, captureNode = null, enhanceNode = null, stream = null;
 let sess = null, stateTensor = null, queue = [], busy = false;
 let starting = false, stopping = false, lastError = null, captureEnded = false;
+let depthOverride = null;   // the delay the user picked, in frames; null means measure it
 let lastStats = null;
 // How deep the playout buffer has to be is decided from the machine's own speed, once, in the
 // first second of audio. After that the worklet runs a fixed schedule: the depth never grows
@@ -64,7 +65,8 @@ async function pump() {
         depthSent = true;
         const sorted = inferMs.slice().sort((a, b) => a - b);
         const p95 = sorted[Math.floor(sorted.length * 0.95)] || sorted[sorted.length - 1];
-        const depth = Math.max(4, Math.min(40, Math.ceil((p95 * 2.5) / 10) + 4));
+        const depth = depthOverride != null ? depthOverride
+          : Math.max(4, Math.min(40, Math.ceil((p95 * 2.5) / 10) + 4));
         window.__depth = { p95, depth };
         enhanceNode.port.postMessage({ depth });
       }
@@ -108,6 +110,10 @@ async function startInner(streamId) {
   // pipeline runs and plays nothing
   if (ctx.state === 'suspended') { await ctx.resume().catch(() => {}); }
   window.__ctxState = ctx.state;
+  try {
+    const got = await chrome.storage.local.get('depthFrames');
+    depthOverride = got && got.depthFrames ? Math.max(4, Math.min(40, got.depthFrames | 0)) : null;
+  } catch { depthOverride = null; }
   await loadModel();
   await ctx.audioWorklet.addModule('worklet.js');
   stream = await navigator.mediaDevices.getUserMedia({

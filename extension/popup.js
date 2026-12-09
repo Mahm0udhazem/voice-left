@@ -1,0 +1,88 @@
+// The panel he reaches for: on and off, the delay, and the numbers live instead of on hover.
+const $ = (id) => document.getElementById(id);
+let tabId = null, timer = null, override = null;
+
+function verdictOf(ms) {
+  if (ms == null) return null;
+  if (ms < 8) return ['good', 'Keeping up comfortably'];
+  if (ms < 10) return ['edge', 'Just keeping up'];
+  return ['bad', 'Too slow, the sound will break up'];
+}
+
+function render(s) {
+  const st = s || {};
+  const on = st.activeTabId != null && st.activeTabId === tabId;
+  $('power').dataset.on = on ? '1' : '0';
+  $('powerText').textContent = on ? 'On for this tab' : 'Off';
+  const stats = st.stats || {};
+  const v = verdictOf(stats.modelMs);
+  const verdict = $('verdict');
+  if (!on) {
+    verdict.dataset.state = '';
+    verdict.textContent = 'Not running';
+    $('nums').textContent = 'Press the button above to start on this tab.';
+  } else if (st.error) {
+    verdict.dataset.state = 'bad';
+    verdict.textContent = 'Stopped';
+    $('nums').textContent = st.error;
+  } else if (v) {
+    verdict.dataset.state = v[0];
+    verdict.textContent = v[1];
+    const bits = [`${stats.modelMs} ms of work per 10 ms of audio`];
+    if (stats.dropped) bits.push(`${stats.dropped} gaps`);
+    if (stats.skipped) bits.push(`${stats.skipped} jumps`);
+    if (stats.latencyMs) bits.push(`${stats.latencyMs} ms behind the picture`);
+    $('nums').textContent = bits.join(' · ');
+  } else {
+    verdict.dataset.state = '';
+    verdict.textContent = 'Starting';
+    $('nums').textContent = 'Measuring this machine, first second of audio.';
+  }
+  const e = $('err');
+  if (st.captureEnded && !on) {
+    e.style.display = 'block';
+    e.textContent = 'The tab stopped sharing its sound. Press the button to start again.';
+  } else { e.style.display = 'none'; }
+}
+
+async function refresh() {
+  try {
+    const s = await chrome.runtime.sendMessage({ target: 'bg', type: 'state' });
+    render(s);
+  } catch { render(null); }
+}
+
+async function init() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  tabId = tab ? tab.id : null;
+  const got = await chrome.storage.local.get('depthFrames');
+  override = got && got.depthFrames ? got.depthFrames : null;
+  if (override) { $('delay').value = override; $('delayVal').textContent = `${override * 10} ms`; }
+  await refresh();
+  timer = setInterval(refresh, 700);
+}
+
+$('power').addEventListener('click', async () => {
+  if (tabId == null) return;
+  $('power').disabled = true;
+  try {
+    await chrome.runtime.sendMessage({ target: 'bg', type: 'toggle', tabId });
+    await refresh();
+  } finally { $('power').disabled = false; }
+});
+
+$('delay').addEventListener('input', (e) => {
+  const frames = +e.target.value;
+  $('delayVal').textContent = `${frames * 10} ms`;
+});
+$('delay').addEventListener('change', async (e) => {
+  const frames = +e.target.value;
+  await chrome.runtime.sendMessage({ target: 'bg', type: 'depth-set', frames });
+});
+$('reset').addEventListener('click', async () => {
+  await chrome.storage.local.remove('depthFrames');
+  $('delayVal').textContent = 'auto';
+  $('delay').value = 12;
+});
+window.addEventListener('unload', () => clearInterval(timer));
+init();

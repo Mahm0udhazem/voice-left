@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Left</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; width: 320px; background: #12121a; color: #ececf4;
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { padding: 16px 16px 14px; }
+  h1 { font-size: 15px; margin: 0 0 12px; font-weight: 650; letter-spacing: -0.01em; }
+  #power { width: 100%; padding: 13px 14px; border-radius: 11px; border: 1px solid #2b2b3a;
+           background: #1b1b26; color: #ececf4; font: inherit; font-weight: 650; font-size: 15px;
+           cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  #power[data-on="1"] { background: #1d2b24; border-color: #3a6b52; }
+  #power .dot { width: 9px; height: 9px; border-radius: 50%; background: #4a4a5c; }
+  #power[data-on="1"] .dot { background: #4ad295; }
+  .verdict { margin: 12px 0 4px; font-weight: 650; font-size: 14px; }
+  .verdict[data-state="good"] { color: #4ad295; }
+  .verdict[data-state="edge"] { color: #e2b53e; }
+  .verdict[data-state="bad"] { color: #fa5c5c; }
+  .nums { color: #9a9ab0; font-size: 12.5px; }
+  .row { margin-top: 14px; }
+  label { display: flex; justify-content: space-between; font-size: 13px; color: #cfcfe0; }
+  input[type=range] { width: 100%; margin: 8px 0 2px; accent-color: #7a5cfa; }
+  .hint { font-size: 12px; color: #9a9ab0; }
+  .hint b { color: #cfcfe0; font-weight: 600; }
+  .reset { margin-top: 12px; width: 100%; padding: 8px; border-radius: 9px; border: 1px solid #2b2b3a;
+           background: transparent; color: #9a9ab0; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .reset:hover { color: #ececf4; }
+  .err { margin-top: 10px; font-size: 12.5px; color: #fa5c5c; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Left</h1>
+  <button id="power" data-on="0"><span id="powerText">Off</span><span class="dot"></span></button>
+
+  <div class="verdict" id="verdict">Not running</div>
+  <div class="nums" id="nums">Press the button above to start on this tab.</div>
+  <div class="err" id="err"></div>
+
+  <div class="row">
+    <label for="delay"><span>Delay behind the picture</span><span id="delayVal">auto</span></label>
+    <input id="delay" type="range" min="4" max="40" step="2" value="12">
+    <div class="hint"><b>Left is tighter sync</b>, and more chance of chopping. <b>Right is fewer
+    gaps</b>, and the sound sits further behind the picture. Applies the next time you turn it on.</div>
+  </div>
+
+  <button class="reset" id="reset">Use the automatic delay again</button>
+
+  <p class="hint" style="margin:14px 0 0;border-top:1px solid #2b2b3a;padding-top:10px">
+    Quiet speech under loud music can be lost. The desktop app handles that case.</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

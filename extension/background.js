@@ -16,7 +16,7 @@ async function ensureOffscreen() {
   });
 }
 
-chrome.action.onClicked.addListener(async (tab) => {
+async function toggleTab(tab) {
   try {
     if (activeTabId === tab.id) {
       await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' });
@@ -42,12 +42,25 @@ chrome.action.onClicked.addListener(async (tab) => {
     console.error('toggle failed', e);
     await chrome.action.setBadgeText({ text: 'ERR' });
   }
-});
+}
+
+chrome.action.onClicked.addListener((tab) => { toggleTab(tab); });
 
 // What the last run left behind, so the panel can show the truth instead of guessing.
 let lastState = null, lastError = null, captureEnded = false;
 
-chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
+  if (msg && msg.target === 'bg' && msg.type === 'toggle') {
+    const tab = await chrome.tabs.get(msg.tabId);
+    await toggleTab(tab);
+    reply({ activeTabId, stats: lastState, error: lastError, captureEnded });
+    return true;
+  }
+  if (msg && msg.target === 'bg' && msg.type === 'depth-set') {
+    await chrome.storage.local.set({ depthFrames: msg.frames | 0 });
+    reply({ ok: true });
+    return true;
+  }
   if (msg && msg.target === 'bg' && msg.type === 'state') {
     // the panel asks; nudge the offscreen page to answer with fresh numbers
     try { chrome.runtime.sendMessage({ target: 'offscreen', type: 'state' }); } catch {}
