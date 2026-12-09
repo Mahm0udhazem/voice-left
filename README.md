@@ -7,7 +7,7 @@ Voice Left is a browser extension that removes background music from the video y
 
 ## Install the Chrome extension
 
-1. Download `voice-left-v0.1.1.zip` from the [latest release](../../releases/latest).
+1. Download the extension zip from the [latest release](../../releases/latest). The file inside is named after its version.
 2. Unzip it somewhere you will keep it. You get a folder with `manifest.json` in it.
 3. Open `chrome://extensions` in Chrome (or any Chromium browser: Edge, Brave, Opera, Vivaldi).
 4. Turn on **Developer mode** (top right).
