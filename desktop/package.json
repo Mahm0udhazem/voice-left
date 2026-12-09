@@ -1,0 +1,81 @@
+{
+  "name": "voice-left",
+  "productName": "Voice Left",
+  "version": "0.1.0",
+  "description": "Takes the music out of the video you are watching and keeps the voices. Everything runs on your own machine.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.31.1"
+  },
+  "build": {
+    "appId": "com.voiceleft.app",
+    "productName": "Voice Left",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "updater.js",
+      "core/**",
+      "renderer/**",
+      "brand/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../models",
+        "to": "models"
+      },
+      {
+        "from": "../vendor",
+        "to": "vendor"
+      },
+      {
+        "from": "../extension",
+        "to": "extension"
+      }
+    ],
+    "directories": {
+      "output": "../dist/desktop",
+      "buildResources": "../brand"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "../brand/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "../brand/icon.icns",
+      "category": "public.app-category.video"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "../brand/icons/icon512.png",
+      "category": "AudioVideo"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Mahm0udhazem",
+        "repo": "voice-left"
+      }
+    ]
+  }
+}
