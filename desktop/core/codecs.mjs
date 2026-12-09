@@ -11,41 +11,29 @@ const run = (cmd, args) => new Promise((res) => {
   execFile(cmd, args, { timeout: 5000 }, (err, stdout) => res(err ? null : String(stdout)));
 });
 
+// Said once, plainly, and not as a warning: this is what the program does, not a limitation.
+const DECODE_NOTE = 'Voice Left decodes the video itself. Nothing to install.';
+
 export async function probeCodecs() {
   const bin = process.env.FFMPEG || 'ffmpeg';
   const version = await run(bin, ['-version']);
+  const has = (name, decoders) => new RegExp('\\b' + name + '\\b').test(decoders);
   if (!version) {
-    return {
-      ok: false, ffmpeg: false, h264: false, aac: false, vp9: false, opus: false,
-      message: 'Voice Left needs ffmpeg on this machine to read video, and could not find it. ' +
-        'It is not bundled on purpose: we do not ship a decoder for H.264 or AAC. ' +
-        'Install ffmpeg with your package manager and open Voice Left again.',
-    };
+    // No ffmpeg is not a problem any more: the program decodes the video with the decoder inside the
+    // runtime it is built on, and there is nothing for anyone to install. ffmpeg is only the fallback
+    // for a file the engine cannot open, so this is a quiet state, not a warning.
+    return { ok: false, ffmpeg: false, h264: false, aac: false, vp9: false, opus: false, mp4: false, webm: false, message: DECODE_NOTE };
   }
   const decoders = (await run(bin, ['-hide_banner', '-decoders'])) || '';
-  const has = (name) => new RegExp('\\b' + name + '\\b').test(decoders);
-  const h264 = has('h264');
-  const aac = has('aac');
-  const vp9 = has('vp9') || has('vp8');
-  const opus = has('opus');
-
-  const mp4 = h264 && aac;          // H.264 video in, AAC audio out
-  const webm = vp9 && opus;         // VP8/VP9 video in, Opus audio out
-  let message;
-  if (mp4 && webm) {
-    // Nothing to say: the program decodes the video itself and the ffmpeg on the machine is only
-    // a fallback, so the window shows no notice at all in this case.
-    message = '';
-  } else if (mp4) {
-    message = '';
-  } else if (webm) {
-    message = '';
-  } else {
-    message = 'This ffmpeg has no decoder Voice Left can use: no H.264, no AAC, no VP8/VP9, no Opus. ' +
-      'MP4 and WebM files will both fail on this machine. A distribution ffmpeg without the patent-encumbered ' +
-      'codecs looks like this; the full build from ffmpeg.org or your distribution\'s non-free package will work.';
-  }
-  return { ok: mp4 || webm, ffmpeg: true, h264, aac, vp9, opus, mp4, webm, message };
+  const h264 = has('h264', decoders);
+  const aac = has('aac', decoders);
+  const vp9 = has('vp9', decoders) || has('vp8', decoders);
+  const opus = has('opus', decoders);
+  const mp4 = h264 && aac;
+  const webm = vp9 && opus;
+  // Same here: whether this ffmpeg is complete changes nothing the person has to do, so the window
+  // stays quiet. The program does the decoding itself.
+  return { ok: mp4 || webm, ffmpeg: true, h264, aac, vp9, opus, mp4, webm, message: DECODE_NOTE };
 }
 
 // For --process and for anyone scripting the app: print the verdict and exit 1 when
