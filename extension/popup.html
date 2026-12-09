@@ -28,6 +28,9 @@
   .reset { margin-top: 12px; width: 100%; padding: 8px; border-radius: 9px; border: 1px solid #2b2b3a;
            background: transparent; color: #9a9ab0; font: inherit; font-size: 12.5px; cursor: pointer; }
   .reset:hover { color: #ececf4; }
+  #rec { width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid #2b2b3a;
+         background: #1b1b26; color: #ececf4; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  #rec[data-on="1"] { background: #2b1d1d; border-color: #6b3a3a; color: #ffb4b4; }
   .err { margin-top: 10px; font-size: 12.5px; color: #fa5c5c; display: none; }
 </style>
 </head>
@@ -48,6 +51,13 @@
   </div>
 
   <button class="reset" id="reset">Use the automatic delay again</button>
+
+  <div class="row" style="border-top:1px solid #2b2b3a;padding-top:12px">
+    <button id="rec" data-on="0">Save this tab's audio</button>
+    <div class="hint" id="recHint">Records this tab's sound while it plays, then saves one file.
+    Drop that file on the desktop app to get the speech without the music.
+    <b>The file is audio only</b>, there is no picture in it.</div>
+  </div>
 
   <p class="hint" style="margin:14px 0 0;border-top:1px solid #2b2b3a;padding-top:10px">
     Quiet speech under loud music can be lost. The desktop app handles that case.</p>

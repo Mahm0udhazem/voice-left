@@ -45,10 +45,26 @@ function render(s) {
   } else { e.style.display = 'none'; }
 }
 
+function renderRecord(st) {
+  const on = st.recordTabId != null && st.recordTabId === tabId;
+  const btn = $('rec');
+  btn.dataset.on = on ? '1' : '0';
+  if (on) {
+    const secs = st.recordStartedAt ? Math.max(0, Math.round((Date.now() - st.recordStartedAt) / 1000)) : 0;
+    btn.textContent = `Stop and save  ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  } else if (st.saved && Date.now() - st.saved.at < 120000) {
+    const mb = (st.saved.bytes / 1048576).toFixed(1);
+    btn.textContent = `Saved ${st.saved.filename} (${mb} MB)`;
+  } else {
+    btn.textContent = "Save this tab's audio";
+  }
+}
+
 async function refresh() {
   try {
     const s = await chrome.runtime.sendMessage({ target: 'bg', type: 'state' });
     render(s);
+    renderRecord(s || {});
   } catch { render(null); }
 }
 
@@ -69,6 +85,15 @@ $('power').addEventListener('click', async () => {
     await chrome.runtime.sendMessage({ target: 'bg', type: 'toggle', tabId });
     await refresh();
   } finally { $('power').disabled = false; }
+});
+
+$('rec').addEventListener('click', async () => {
+  if (tabId == null) return;
+  $('rec').disabled = true;
+  try {
+    await chrome.runtime.sendMessage({ target: 'bg', type: 'record-toggle', tabId });
+    await refresh();
+  } finally { $('rec').disabled = false; }
 });
 
 $('delay').addEventListener('input', (e) => {

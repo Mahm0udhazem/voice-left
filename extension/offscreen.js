@@ -176,10 +176,64 @@ function stop() {
   setTimeout(() => { stopping = false; }, 0);   // the ended events fire synchronously above
 }
 
+
+// Capture-to-file. Same tab capture, no model in the path: the audio goes out as one file the
+// desktop app can take. The tab is silent while this runs, because tabCapture diverts its sound.
+let rec = null, recChunks = [], recStream = null, recName = null;
+
+async function recordStart(streamId, filename) {
+  await recordStop();
+  recName = filename || 'voice-left.webm';
+  recStream = await navigator.mediaDevices.getUserMedia({
+    audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } },
+    video: false,
+  });
+  const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+  // 128 kbps: this file is the separator's input, so it stays well above speech quality and is
+  // deleted once the desktop app has used it. Only the finished speech is kept small.
+  rec = new MediaRecorder(recStream, { mimeType: mime, audioBitsPerSecond: 128000 });
+  recChunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => finishRecording();
+  // Chrome can end a tab capture on its own. Save what we have rather than lose the lot.
+  recStream.getTracks().forEach((t) => t.addEventListener('ended', () => {
+    if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch {} }
+  }));
+  rec.start(2000);
+}
+
+function finishRecording() {
+  const type = (rec && rec.mimeType) || 'audio/webm';
+  const blob = new Blob(recChunks, { type });
+  recChunks = [];
+  const bytes = blob.size;
+  try { recStream && recStream.getTracks().forEach((t) => t.stop()); } catch {}
+  recStream = null; rec = null;
+  if (!bytes) { tellWorker('error', { message: 'nothing was recorded', stage: 'record' }); return; }
+  const url = URL.createObjectURL(blob);
+  try {
+    chrome.runtime.sendMessage({ target: 'worker', type: 'save-file',
+                                 payload: { url, filename: recName, bytes } });
+  } catch (e) {}
+  // the download reads the blob; keep it alive long enough, then let it go
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 120000);
+}
+
+async function recordStop() {
+  if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch {} }
+}
+
 chrome.runtime.onMessage.addListener((msg) => {
   if (!msg || msg.target !== 'offscreen') return;
   if (msg.type === 'start') start(msg.streamId);
   if (msg.type === 'stop') stop();
+  if (msg.type === 'record-start') {
+    recordStart(msg.streamId, msg.filename).catch((e) => {
+      lastError = 'record: ' + (e && e.message ? e.message : String(e));
+      tellWorker('error', { message: lastError, stage: 'record' });
+    });
+  }
+  if (msg.type === 'record-stop') recordStop();
   if (msg.type === 'stats') window.__replyStats && window.__replyStats(lastStats);
   if (msg.type === 'state') {
     const reply = {

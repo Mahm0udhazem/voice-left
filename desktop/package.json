@@ -1,7 +1,7 @@
 {
   "name": "voice-left",
   "productName": "Voice Left",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Takes the music out of the video you are watching and keeps the voices. Everything runs on your own machine.",
   "main": "main.js",
   "type": "module",

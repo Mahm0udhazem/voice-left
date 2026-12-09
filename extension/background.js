@@ -2,6 +2,9 @@
 // getMediaStreamId() in the worker, consume the id in an offscreen document.
 const OFFSCREEN_PATH = 'offscreen.html';
 let activeTabId = null;
+// Capture-to-file: same tab capture, no model, the audio goes straight to a file he can hand
+// to the desktop app. Separate from the live path because they cannot both hold the tab.
+let recordTabId = null, recordStartedAt = 0, lastSaved = null;
 
 async function ensureOffscreen() {
   const existing = await chrome.runtime.getContexts({
@@ -27,6 +30,7 @@ async function toggleTab(tab) {
     if (activeTabId !== null) {
       await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' });
     }
+    if (recordTabId !== null) { await stopRecord(); }
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
     await ensureOffscreen();
     // the offscreen document may not have registered its listener yet
@@ -44,6 +48,47 @@ async function toggleTab(tab) {
   }
 }
 
+
+function snapshot() {
+  return { activeTabId, stats: lastState, error: lastError, captureEnded,
+           recordTabId, recordStartedAt, saved: lastSaved };
+}
+
+async function startRecord(tab) {
+  try {
+    if (activeTabId !== null) {
+      await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' });
+      activeTabId = null;
+    }
+    if (recordTabId !== null) await stopRecord();
+    const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+    await ensureOffscreen();
+    let host = 'tab';
+    try { host = new URL(tab.url).hostname.replace(/^www\./, '') || 'tab'; } catch {}
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    const filename = `voice-left-${host}-${stamp}.webm`;
+    const msg = { target: 'offscreen', type: 'record-start', streamId, filename };
+    try { await chrome.runtime.sendMessage(msg); }
+    catch (e) { await new Promise((r) => setTimeout(r, 150)); await chrome.runtime.sendMessage(msg); }
+    recordTabId = tab.id;
+    recordStartedAt = Date.now();
+    lastError = null;
+    await chrome.action.setBadgeText({ text: 'REC' });
+    await chrome.action.setTitle({ title: 'Voice Left: recording this tab to a file' }).catch(() => {});
+  } catch (e) {
+    lastError = 'could not start recording: ' + (e && e.message ? e.message : String(e));
+    await chrome.action.setBadgeText({ text: 'ERR' }).catch(() => {});
+  }
+}
+
+async function stopRecord() {
+  try { await chrome.runtime.sendMessage({ target: 'offscreen', type: 'record-stop' }); } catch {}
+  recordTabId = null;
+  recordStartedAt = 0;
+  await chrome.action.setBadgeText({ text: activeTabId ? 'ON' : '' }).catch(() => {});
+}
+
 chrome.action.onClicked.addListener((tab) => { toggleTab(tab); });
 
 // What the last run left behind, so the panel can show the truth instead of guessing.
@@ -55,7 +100,28 @@ chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
     if (id == null) { reply({ error: 'no tab' }); return true; }
     const tab = await chrome.tabs.get(id);
     await toggleTab(tab);
-    reply({ activeTabId, stats: lastState, error: lastError, captureEnded });
+    reply(snapshot());
+    return true;
+  }
+  if (msg && msg.target === 'bg' && msg.type === 'record-toggle') {
+    const id = msg.tabId != null ? msg.tabId : (sender && sender.tab ? sender.tab.id : null);
+    if (id == null) { reply({ error: 'no tab' }); return true; }
+    if (recordTabId === id) await stopRecord();
+    else await startRecord(await chrome.tabs.get(id));
+    reply(snapshot());
+    return true;
+  }
+  if (msg && msg.target === 'worker' && msg.type === 'save-file') {
+    const p = msg.payload || {};
+    try {
+      const id = await chrome.downloads.download({ url: p.url, filename: p.filename, saveAs: false });
+      lastSaved = { filename: p.filename, bytes: p.bytes, downloadId: id, at: Date.now() };
+      lastError = null;
+      chrome.action.setTitle({ title: `Voice Left: saved ${p.filename}` }).catch(() => {});
+    } catch (e) {
+      lastError = 'could not save the file: ' + (e && e.message ? e.message : String(e));
+      chrome.action.setBadgeText({ text: 'ERR' }).catch(() => {});
+    }
     return true;
   }
   if (msg && msg.target === 'bg' && msg.type === 'depth-set') {
@@ -66,7 +132,7 @@ chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
   if (msg && msg.target === 'bg' && msg.type === 'state') {
     // the panel asks; nudge the offscreen page to answer with fresh numbers
     try { chrome.runtime.sendMessage({ target: 'offscreen', type: 'state' }); } catch {}
-    reply({ activeTabId, stats: lastState, error: lastError, captureEnded });
+    reply(snapshot());
     return true;
   }
   if (msg && msg.target === 'worker' && msg.type === 'error') {
