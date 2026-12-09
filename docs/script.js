@@ -230,7 +230,7 @@
   }
 
   /* ---------------- download ---------------- */
-  var FALLBACK = { tag: 'v0.1.1', file: 'voice-left-v0.1.1.zip', bytes: 13532136 };
+  var FALLBACK = { tag: 'v0.1.6', file: 'voice-left-0.1.6-win-x64.exe', bytes: 117634548 };
   var release = FALLBACK;
   var releaseUrl = 'https://github.com/Mahm0udhazem/voice-left/releases/download/' + FALLBACK.tag + '/' + FALLBACK.file;
 
