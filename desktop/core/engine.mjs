@@ -11,7 +11,7 @@ import { writeWav } from './wav.mjs';
 
 export async function processWithEngine({ input, output, media, onProgress = () => {},
                                           shouldStop = () => false, modelDir, workletDir, vendorDir,
-                                          bitrate = 96000, separator = 'model' }) {
+                                          bitrate = 96000, separator = 'model', sliceSeconds }) {
   // Ask Chromium's own demuxer whether there is a picture, before any work: it decides what the
   // output is, and a file with no picture must not be sent down the muxing path.
   let info = { hasVideo: true };
@@ -23,7 +23,8 @@ export async function processWithEngine({ input, output, media, onProgress = () 
   // Two ways to do the work. 'repet' needs no model at all: nothing to download, nothing to
   // check, and it cannot fail because a file is missing. 'model' is the one that ships today.
   const r = separator === 'repet'
-    ? runRepet(decoded.pcm, { onProgress: (p) => onProgress(p * decoded.seconds, decoded.seconds) })
+    ? runRepet(decoded.pcm, { onProgress: (p) => onProgress(p * decoded.seconds, decoded.seconds),
+                              ...(sliceSeconds ? { sliceSeconds } : {}) })
     : await runModel(decoded.pcm, { onProgress, shouldStop, modelDir, workletDir, vendorDir });
   const which = r.separator || 'model';
 
@@ -51,6 +52,6 @@ export async function processWithEngine({ input, output, media, onProgress = () 
   return {
     seconds: r.seconds, wall: r.wall, frames: r.frames,
     modelMsPerFrame: r.modelMsPerFrame, realtime: r.wall / r.seconds,
-    engine: true, mux,
+    engine: true, separator: which, mux,
   };
 }
