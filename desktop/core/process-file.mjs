@@ -19,6 +19,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { ort, kind } from './ort.mjs';
+import { repetSim } from './repet.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -129,6 +130,21 @@ export async function runModel(pcm, { onProgress = () => {}, shouldStop = () => 
   };
 }
 
+/**
+ * The light path: no model, no download, nothing to install. Same shape of answer as runModel so
+ * the caller does not care which one ran.
+ * @param {Float32Array} pcm mono 48 kHz
+ * @returns {{pcm: Float32Array, seconds: number, wall: number, frames: number, modelMsPerFrame: number, separator: string}}
+ */
+export function runRepet(pcm, { onProgress = () => {}, sliceSeconds = 5, contextSeconds = 3 } = {}) {
+  const t0 = Date.now();
+  const out = repetSim(pcm, { sliceSeconds, contextSeconds, onProgress });
+  return {
+    pcm: out, seconds: pcm.length / SR, wall: (Date.now() - t0) / 1000,
+    frames: 0, modelMsPerFrame: 0, separator: 'repet',
+  };
+}
+
 /** ffmpeg reads the file, ffmpeg writes the result. The command-line path. */
 export async function processFile(input, output, { onProgress = () => {}, modelDir, workletDir, vendorDir } = {}) {
   const chunks = [];
@@ -144,7 +160,10 @@ export async function processFile(input, output, { onProgress = () => {}, modelD
   const buf = Buffer.concat(chunks);
   const pcm = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 
-  const r = await runModel(pcm, { onProgress, modelDir, workletDir, vendorDir });
+  const separator = (process.env.VOICE_LEFT_SEPARATOR || 'model').toLowerCase();
+  const r = separator === 'repet'
+    ? runRepet(pcm, { onProgress })
+    : await runModel(pcm, { onProgress, modelDir, workletDir, vendorDir });
 
   const encode = spawn(ffmpegPath(), ['-v', 'error', '-y', '-i', input, '-f', 'f32le',
     '-ar', String(SR), '-ac', '1', '-i', '-', '-map', '0:v:0', '-map', '1:a:0',
@@ -155,7 +174,7 @@ export async function processFile(input, output, { onProgress = () => {}, modelD
   const done = new Promise((res, rej) => encode.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg mux failed: ' + encodeErr.slice(0, 400))))));
   encode.stdin.end(Buffer.from(r.pcm.buffer, r.pcm.byteOffset, r.pcm.byteLength));
   await done;
-  return { seconds: r.seconds, wall: r.wall + 0, modelMsPerFrame: r.modelMsPerFrame, frames: r.frames, realtime: r.wall / r.seconds };
+  return { seconds: r.seconds, wall: r.wall + 0, modelMsPerFrame: r.modelMsPerFrame, frames: r.frames, realtime: r.wall / r.seconds, separator: r.separator || 'model' };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
