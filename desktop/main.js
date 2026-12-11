@@ -77,9 +77,10 @@ function makeMedia() {
 let cancelRequested = false;
 
 // Which way the work gets done. 'repet' is the light path: it needs nothing on disk, no model to
-// download and no engine to open, and it runs about four times faster than real time on one core.
-// 'model' is the older path that needs the model file. The light path is the default.
-const SEPARATOR = (process.env.VOICE_LEFT_SEPARATOR || 'repet').toLowerCase();
+// download and no engine to open. 'model' needs the model file and is the default until the light
+// path stops damaging audio that had no music in it (see core/repet.mjs): a faster path that quietly
+// wrecks a lecture is worse than a slower one that does not.
+const SEPARATOR = (process.env.VOICE_LEFT_SEPARATOR || 'model').toLowerCase();
 
 async function processAny(input, output, opts) {
   const media = await makeMedia();
