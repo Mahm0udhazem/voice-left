@@ -76,6 +76,11 @@ function makeMedia() {
 // frame rather than at the end of the file.
 let cancelRequested = false;
 
+// Which way the work gets done. 'repet' is the light path: it needs nothing on disk, no model to
+// download and no engine to open, and it runs about four times faster than real time on one core.
+// 'model' is the older path that needs the model file. The light path is the default.
+const SEPARATOR = (process.env.VOICE_LEFT_SEPARATOR || 'repet').toLowerCase();
+
 async function processAny(input, output, opts) {
   const media = await makeMedia();
   try {
@@ -100,6 +105,7 @@ if (cliAt > 0 && process.argv.length > cliAt + 2) {
   app.whenReady().then(async () => {
     try {
       const r = await processAny(input, output, {
+        separator: SEPARATOR,
         modelDir: path.join(RES, 'models'),
         workletDir: path.join(RES, 'extension'),
         vendorDir: path.join(RES, 'vendor'),
@@ -122,54 +128,64 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 
 ipcMain.handle('codecs', () => probeCodecs());
 
-// The check that stops the app looking healthy when it cannot do its job. Three things have to be
-// there before a file is worth choosing: the model, the worklet that drives it, and an engine that
-// will actually open the model. A file that cannot be opened is named, in words, before the window
-// lets anyone pick a video: the worst outcome is a program that takes a forty minute recording and
-// then says nothing.
+// The check that stops the app looking healthy when it cannot do its job. What has to be there
+// depends on the path: the light path needs nothing on disk at all, so a copy missing the model
+// still works; the model path needs the model, its state file, the worklet and an engine that will
+// open it. Only the path actually chosen is checked, and only its own failures stop a file being
+// taken.
 let selfCheckCache = null;
 async function selfCheck(force = false) {
   if (selfCheckCache && !force) return selfCheckCache;
   const problems = [];
   const details = [];
-  const files = [
-    ['speech model', path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), 1_000_000],
-    ['model state file', path.join(RES, 'models', 'dpdfnet_state_init.json'), 100],
-    ['audio engine file', path.join(RES, 'extension', 'worklet.js'), 1_000],
-  ];
-  for (const [label, file, minBytes] of files) {
-    let size = -1;
-    try { size = fs.statSync(file).size; } catch { size = -1; }
-    if (size < 0) { problems.push(`The ${label} is missing.`); details.push(`${label}: ${file} (not found)`); }
-    else if (size < minBytes) { problems.push(`The ${label} is incomplete.`); details.push(`${label}: ${file} (${size} bytes, expected at least ${minBytes})`); }
-  }
-  let engine = 'unknown';
-  if (!problems.length) {
+  let engine = 'none';
+  if (SEPARATOR === 'repet') {
     try {
-      const { ort, kind } = await import('./core/ort.mjs');
-      engine = kind;
-      const opts = kind === 'wasm'
-        ? { executionProviders: ['wasm'] }
-        : { executionProviders: ['cpu'], intraOpNumThreads: 1, interOpNumThreads: 1 };
-      if (kind === 'wasm') {
-        ort.env.wasm.numThreads = 1;
-        ort.env.wasm.simd = true;
-        ort.env.wasm.wasmPaths = path.join(RES, 'vendor') + path.sep;
-      }
-      const sess = await ort.InferenceSession.create(path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), opts);
-      if (!sess || !sess.inputNames || !sess.inputNames.length) {
-        problems.push('The audio engine could not read the speech model.');
-        details.push('engine opened the model but it reported no inputs');
-      }
+      const m = await import('./core/repet.mjs');
+      if (typeof m.repetSim !== 'function') throw new Error('the separator did not load');
     } catch (e) {
-      problems.push('The audio engine could not open the speech model.');
-      details.push(`engine error: ${String(e && e.message || e)}`);
+      problems.push('The program could not start its own separator.');
+      details.push(`repet: ${String(e && e.message || e)}`);
+    }
+  } else {
+    const files = [
+      ['speech model', path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), 1_000_000],
+      ['model state file', path.join(RES, 'models', 'dpdfnet_state_init.json'), 100],
+      ['audio engine file', path.join(RES, 'extension', 'worklet.js'), 1_000],
+    ];
+    for (const [label, file, minBytes] of files) {
+      let size = -1;
+      try { size = fs.statSync(file).size; } catch { size = -1; }
+      if (size < 0) { problems.push(`The ${label} is missing.`); details.push(`${label}: ${file} (not found)`); }
+      else if (size < minBytes) { problems.push(`The ${label} is incomplete.`); details.push(`${label}: ${file} (${size} bytes, expected at least ${minBytes})`); }
+    }
+    if (!problems.length) {
+      try {
+        const { ort, kind } = await import('./core/ort.mjs');
+        engine = kind;
+        const opts = kind === 'wasm'
+          ? { executionProviders: ['wasm'] }
+          : { executionProviders: ['cpu'], intraOpNumThreads: 1, interOpNumThreads: 1 };
+        if (kind === 'wasm') {
+          ort.env.wasm.numThreads = 1;
+          ort.env.wasm.simd = true;
+          ort.env.wasm.wasmPaths = path.join(RES, 'vendor') + path.sep;
+        }
+        const sess = await ort.InferenceSession.create(path.join(RES, 'models', 'dpdfnet2_48khz_hr.onnx'), opts);
+        if (!sess || !sess.inputNames || !sess.inputNames.length) {
+          problems.push('The audio engine could not read the speech model.');
+          details.push('engine opened the model but it reported no inputs');
+        }
+      } catch (e) {
+        problems.push('The audio engine could not open the speech model.');
+        details.push(`engine error: ${String(e && e.message || e)}`);
+      }
     }
   }
-  selfCheckCache = { ok: problems.length === 0, engine, problems, details };
+  selfCheckCache = { ok: problems.length === 0, engine, separator: SEPARATOR, problems, details };
   // The banner says which part is missing in plain words; the paths belong here, in the log,
   // where someone helping can find them without the window showing a build-machine path.
-  console.log(`[selfcheck] ok=${selfCheckCache.ok} engine=${engine}${details.length ? ' :: ' + details.join(' | ') : ''}`);
+  console.log(`[selfcheck] ok=${selfCheckCache.ok} separator=${SEPARATOR} engine=${engine}${details.length ? ' :: ' + details.join(' | ') : ''}`);
   return selfCheckCache;
 }
 ipcMain.handle('selfcheck', () => selfCheck());
@@ -223,6 +239,7 @@ ipcMain.handle('process', async (_e, { input, output }) => {
   }
   try {
     const r = await processAny(input, output, {
+      separator: SEPARATOR,
       modelDir: path.join(RES, 'models'),
       workletDir: path.join(RES, 'extension'),
       vendorDir: path.join(RES, 'vendor'),
