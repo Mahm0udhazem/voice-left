@@ -161,8 +161,9 @@ export async function processFile(input, output, { onProgress = () => {}, modelD
   const pcm = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 
   const separator = (process.env.VOICE_LEFT_SEPARATOR || 'model').toLowerCase();
+  const slice = Number(process.env.VOICE_LEFT_SLICE_SECONDS || 0);
   const r = separator === 'repet'
-    ? runRepet(pcm, { onProgress })
+    ? runRepet(pcm, { onProgress, ...(slice > 0 ? { sliceSeconds: slice } : {}) })
     : await runModel(pcm, { onProgress, modelDir, workletDir, vendorDir });
 
   const encode = spawn(ffmpegPath(), ['-v', 'error', '-y', '-i', input, '-f', 'f32le',
