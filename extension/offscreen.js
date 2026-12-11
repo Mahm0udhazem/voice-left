@@ -181,7 +181,8 @@ function stop() {
 // desktop app can take. The tab is silent while this runs, because tabCapture diverts its sound.
 let rec = null, recChunks = [], recStream = null, recName = null;
 
-async function recordStart(streamId, filename) {
+async function recordStart(streamId, filename, cacheKey) {
+  recKey = cacheKey || '';
   await recordStop();
   recName = filename || 'voice-left.webm';
   recStream = await navigator.mediaDevices.getUserMedia({
@@ -210,6 +211,11 @@ function finishRecording() {
   try { recStream && recStream.getTracks().forEach((t) => t.stop()); } catch {}
   recStream = null; rec = null;
   if (!bytes) { tellWorker('error', { message: 'nothing was recorded', stage: 'record' }); return; }
+  // Keep the result for this video, so the next time it is opened it does not have to be done
+  // again. Failing to store must never break the save, so it is fire and forget.
+  if (recKey && self.VLCache) {
+    self.VLCache.put(recKey, blob).then(() => self.VLCache.trim(12)).catch(() => {});
+  }
   const url = URL.createObjectURL(blob);
   try {
     chrome.runtime.sendMessage({ target: 'worker', type: 'save-file',
@@ -228,7 +234,7 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === 'start') start(msg.streamId);
   if (msg.type === 'stop') stop();
   if (msg.type === 'record-start') {
-    recordStart(msg.streamId, msg.filename).catch((e) => {
+    recordStart(msg.streamId, msg.filename, msg.cacheKey).catch((e) => {
       lastError = 'record: ' + (e && e.message ? e.message : String(e));
       tellWorker('error', { message: lastError, stage: 'record' });
     });
