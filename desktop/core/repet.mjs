@@ -207,5 +207,9 @@ export function repetSim(pcm, { sliceSeconds = 5, contextSeconds = 3, k = 20, si
     done = Math.min(en, n);
     onProgress(done / n);
   }
+  // A global make-up gain was tried here and reverted: restoring the file's total energy to the
+  // input's energy restores the music that was just removed. Measured on a music-backed clip it
+  // took music in the quiet frames from -23 dB to -3 dB. Any level fix has to be referenced to the
+  // voice, not to the file.
   return out;
 }
