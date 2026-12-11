@@ -5,13 +5,13 @@
 //
 // `media` is supplied by main.js and is the hidden renderer window: it is the only place
 // Chromium's decoders and WebCodecs exist.
-import { runModel } from './process-file.mjs';
+import { runModel, runRepet } from './process-file.mjs';
 import { muxOpus } from './opus.mjs';
 import { writeWav } from './wav.mjs';
 
 export async function processWithEngine({ input, output, media, onProgress = () => {},
                                           shouldStop = () => false, modelDir, workletDir, vendorDir,
-                                          bitrate = 96000 }) {
+                                          bitrate = 96000, separator = 'model' }) {
   // Ask Chromium's own demuxer whether there is a picture, before any work: it decides what the
   // output is, and a file with no picture must not be sent down the muxing path.
   let info = { hasVideo: true };
@@ -20,13 +20,18 @@ export async function processWithEngine({ input, output, media, onProgress = () 
   const decoded = await media.decode(input);
   if (!decoded.seconds) throw new Error('no audio track was found in that file');
 
-  const r = await runModel(decoded.pcm, { onProgress, shouldStop, modelDir, workletDir, vendorDir });
+  // Two ways to do the work. 'repet' needs no model at all: nothing to download, nothing to
+  // check, and it cannot fail because a file is missing. 'model' is the one that ships today.
+  const r = separator === 'repet'
+    ? runRepet(decoded.pcm, { onProgress: (p) => onProgress(p * decoded.seconds, decoded.seconds) })
+    : await runModel(decoded.pcm, { onProgress, shouldStop, modelDir, workletDir, vendorDir });
+  const which = r.separator || 'model';
 
   if (!info.hasVideo) {
     const w = writeWav(output, r.pcm, 24000);
     return {
       seconds: r.seconds, wall: r.wall, frames: r.frames, modelMsPerFrame: r.modelMsPerFrame,
-      realtime: r.wall / r.seconds, engine: true, audioOnly: true, outSeconds: w.seconds,
+      realtime: r.wall / r.seconds, engine: true, audioOnly: true, outSeconds: w.seconds, separator: which,
     };
   }
 
