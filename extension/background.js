@@ -83,7 +83,14 @@ async function startRecord(tab) {
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
     const filename = `voice-left-${host}${vid}-${stamp}.webm`;
     const cacheKey = host + vid;
-    const msg = { target: 'offscreen', type: 'record-start', streamId, filename, cacheKey };
+    // The saved result has to remember where in the video it began, or it can never be lined up
+    // with the picture later. The player is the only thing that knows, and it lives in the page.
+    let anchorSeconds = null;
+    try {
+      const pos = await chrome.tabs.sendMessage(tab.id, { type: 'position' });
+      if (pos && typeof pos.position === 'number') anchorSeconds = pos.position;
+    } catch { /* no player on this page: the entry is stored without an anchor */ }
+    const msg = { target: 'offscreen', type: 'record-start', streamId, filename, cacheKey, anchorSeconds };
     try { await chrome.runtime.sendMessage(msg); }
     catch (e) { await new Promise((r) => setTimeout(r, 150)); await chrome.runtime.sendMessage(msg); }
     recordTabId = tab.id;
