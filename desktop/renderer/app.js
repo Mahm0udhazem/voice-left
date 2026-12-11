@@ -172,7 +172,8 @@ $('go').onclick = async () => {
     }
     processed = output;
     $('status').textContent = '';
-    $('done').textContent = `${r.seconds.toFixed(0)} s of audio in ${(r.wallMs / 1000).toFixed(1)} s, ${r.modelMsPerFrame.toFixed(1)} ms per 10 ms frame`;
+    // The result, not the method: what came out, and how long it took. No algorithm names here.
+    $('done').textContent = `Music removed, voice kept. ${r.seconds.toFixed(0)} s of audio in ${(r.wallMs / 1000).toFixed(1)} s.`;
     $('done-row').classList.remove('hidden');
     $('prog').style.width = '100%';
     if (r && r.audioOnly) {
