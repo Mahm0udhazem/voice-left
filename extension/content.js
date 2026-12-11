@@ -68,3 +68,14 @@ new MutationObserver(() => {
   setTimeout(() => { queued = false; place(); }, 400);
 }).observe(document.documentElement, { childList: true, subtree: true });
 setInterval(sync, 1500);
+
+// Where the video is right now. A saved result is only reusable if the store remembers the point
+// in the video it starts from, and this is the only context that can read the player's clock.
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg && msg.type === 'position') {
+    const v = document.querySelector('video');
+    reply({ position: v && isFinite(v.currentTime) ? v.currentTime : null });
+    return true;
+  }
+  return false;
+});
