@@ -36,6 +36,8 @@
 <style>
   .result { margin: 2px 0 10px; font-size: 14px; color: #b9f5c8; }
   .result[hidden] { display: none; }
+  .cache { margin: -4px 0 10px; font-size: 12.5px; color: #9fb6ff; }
+  .cache[hidden] { display: none; }
   .tech { margin: 0 0 12px; font-size: 12.5px; color: #9a9ab0; }
   .tech summary { cursor: pointer; }
   .tech .nums { margin-top: 6px; }
@@ -48,6 +50,7 @@
 
   <div class="verdict" id="verdict">Not running</div>
   <div class="result" id="result" hidden>Music removed, voice kept.</div>
+  <div class="cache" id="cacheNote" hidden></div>
   <div class="err" id="err"></div>
   <details class="tech" id="techWrap">
     <summary>Details</summary>
