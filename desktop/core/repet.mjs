@@ -15,6 +15,8 @@
 
 export const SR = 48000;
 const N_FFT = 2048, HOP = 512, BINS = N_FFT / 2 + 1;
+// A frame whose mask average is at or above this is treated as a voice frame for the level fix.
+const VOICE_FRAME = 0.6;
 
 // ---- FFT -----------------------------------------------------------------
 function makeTables(n) {
@@ -169,7 +171,15 @@ export function maskBlock(x, start, length, k, simThresh) {
     }
   }
   for (let i = 0; i < length; i++) out[i] /= Math.max(wsum[i], 1e-9);
-  return out;
+  // How much of each frame the mask kept. The level fix needs this: a frame the mask mostly kept
+  // is a voice frame, and those are the only frames whose level should be restored.
+  const frameMean = new Float32Array(frames);
+  for (let t = 0; t < frames; t++) {
+    let acc = 0;
+    for (let b = 0; b < BINS; b++) acc += mask[t * BINS + b];
+    frameMean[t] = acc / BINS;
+  }
+  return { out, frameMean };
 }
 
 /**
@@ -187,8 +197,32 @@ export function repetSim(pcm, { sliceSeconds = 5, contextSeconds = 3, k = 20, si
   while (st < n) {
     const en = Math.min(st + sl, n);
     const a = Math.max(0, st - ctx), b = Math.min(n, en + ctx);
-    const y = maskBlock(pcm, a, b - a, k, simThresh);
+    const { out: y, frameMean } = maskBlock(pcm, a, b - a, k, simThresh);
     const seg = y.subarray(st - a, st - a + (en - st));
+    // Restore the voice's own level: measure the gain only over frames the mask mostly kept, and
+    // apply it only to those frames. Music-dominated frames are left exactly as the mask made them,
+    // which is the whole point: a file-referenced gain just puts the music back.
+    let ein = 0, eout = 0;
+    for (let t = 0; t < frameMean.length; t++) {
+      if (frameMean[t] < VOICE_FRAME) continue;
+      const s0 = t * HOP, s1 = Math.min(s0 + HOP, b - a);
+      for (let i = s0; i < s1; i++) {
+        const v = pcm[a + i];
+        ein += v * v;
+        const o = y[i];
+        eout += o * o;
+      }
+    }
+    if (ein > 0 && eout > 0) {
+      const g = Math.min(Math.sqrt(ein / eout), 10);
+      if (Math.abs(g - 1) > 0.01) {
+        for (let t = 0; t < frameMean.length; t++) {
+          if (frameMean[t] < VOICE_FRAME) continue;
+          const s0 = t * HOP, s1 = Math.min(s0 + HOP, b - a);
+          for (let i = s0; i < s1; i++) y[i] *= g;
+        }
+      }
+    }
     const L = seg.length;
     const last = en >= n;
     const hold = last ? 0 : Math.min(fade, L >> 1);
