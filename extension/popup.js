@@ -20,6 +20,18 @@ function render(s) {
   const result = $('result');
   // The line that matters says what came out, not how it was done.
   result.hidden = !on || !!st.error;
+  // If this video has been done before, say so: it is the difference between "wait again" and
+  // "you already have this one".
+  const cacheNote = $('cacheNote');
+  if (cacheNote) {
+    if (st.cached) {
+      const days = Math.max(0, Math.round((Date.now() - st.cached.at) / 86400000));
+      cacheNote.textContent = days < 1
+        ? 'This video is saved already, from earlier today.'
+        : `This video is saved already, from ${days} day${days === 1 ? '' : 's'} ago.`;
+      cacheNote.hidden = false;
+    } else { cacheNote.hidden = true; cacheNote.textContent = ''; }
+  }
   if (!on) {
     verdict.dataset.state = '';
     verdict.textContent = 'Not running';
