@@ -1,3 +1,6 @@
+// The saved-results store, shared with the offscreen page: same origin, same database.
+try { importScripts('cache.js'); } catch (e) { console.log('cache not available:', e && e.message); }
+
 // MV3 service worker. One click = one tab capture, Chrome 116+ pattern:
 // getMediaStreamId() in the worker, consume the id in an offscreen document.
 const OFFSCREEN_PATH = 'offscreen.html';
@@ -49,9 +52,13 @@ async function toggleTab(tab) {
 }
 
 
-function snapshot() {
-  return { activeTabId, stats: lastState, error: lastError, captureEnded,
-           recordTabId, recordStartedAt, saved: lastSaved };
+// The panel asks for this on a timer, so it stays cheap: the store lookup only happens for a tab
+// that is actually being looked at, and a failure there must not blank the panel.
+async function snapshot(tabId) {
+  const base = { activeTabId, stats: lastState, error: lastError, captureEnded,
+                 recordTabId, recordStartedAt, saved: lastSaved };
+  base.cached = tabId != null ? await cachedFor(tabId) : null;
+  return base;
 }
 
 async function startRecord(tab) {
@@ -75,7 +82,8 @@ async function startRecord(tab) {
     const d = new Date();
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
     const filename = `voice-left-${host}${vid}-${stamp}.webm`;
-    const msg = { target: 'offscreen', type: 'record-start', streamId, filename };
+    const cacheKey = host + vid;
+    const msg = { target: 'offscreen', type: 'record-start', streamId, filename, cacheKey };
     try { await chrome.runtime.sendMessage(msg); }
     catch (e) { await new Promise((r) => setTimeout(r, 150)); await chrome.runtime.sendMessage(msg); }
     recordTabId = tab.id;
@@ -96,6 +104,26 @@ async function stopRecord() {
   await chrome.action.setBadgeText({ text: activeTabId ? 'ON' : '' }).catch(() => {});
 }
 
+
+// The same key the recorder uses, so the store and the file name agree about what "this video" is.
+function cacheKeyFor(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, '') || 'tab';
+    const v = u.searchParams.get('v');
+    return host + (v ? '-' + v.slice(0, 11) : '');
+  } catch { return ''; }
+}
+
+async function cachedFor(tabId) {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    const key = cacheKeyFor(tab.url || '');
+    if (!key || !self.VLCache) return null;
+    return await self.VLCache.info(key);
+  } catch { return null; }
+}
+
 chrome.action.onClicked.addListener((tab) => { toggleTab(tab); });
 
 // What the last run left behind, so the panel can show the truth instead of guessing.
@@ -107,7 +135,7 @@ chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
     if (id == null) { reply({ error: 'no tab' }); return true; }
     const tab = await chrome.tabs.get(id);
     await toggleTab(tab);
-    reply(snapshot());
+    reply(await snapshot(id));
     return true;
   }
   if (msg && msg.target === 'bg' && msg.type === 'record-toggle') {
@@ -115,7 +143,7 @@ chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
     if (id == null) { reply({ error: 'no tab' }); return true; }
     if (recordTabId === id) await stopRecord();
     else await startRecord(await chrome.tabs.get(id));
-    reply(snapshot());
+    reply(await snapshot(id));
     return true;
   }
   if (msg && msg.target === 'worker' && msg.type === 'save-file') {
@@ -139,7 +167,7 @@ chrome.runtime.onMessage.addListener(async (msg, sender, reply) => {
   if (msg && msg.target === 'bg' && msg.type === 'state') {
     // the panel asks; nudge the offscreen page to answer with fresh numbers
     try { chrome.runtime.sendMessage({ target: 'offscreen', type: 'state' }); } catch {}
-    reply(snapshot());
+    reply(await snapshot(msg.tabId != null ? msg.tabId : null));
     return true;
   }
   if (msg && msg.target === 'worker' && msg.type === 'error') {
