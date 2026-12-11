@@ -17,6 +17,9 @@ function render(s) {
   const stats = st.stats || {};
   const v = verdictOf(stats.modelMs);
   const verdict = $('verdict');
+  const result = $('result');
+  // The line that matters says what came out, not how it was done.
+  result.hidden = !on || !!st.error;
   if (!on) {
     verdict.dataset.state = '';
     verdict.textContent = 'Not running';
@@ -28,7 +31,7 @@ function render(s) {
   } else if (v) {
     verdict.dataset.state = v[0];
     verdict.textContent = v[1];
-    const bits = [`${stats.modelMs} ms of work per 10 ms of audio`];
+    const bits = [`${stats.modelMs} ms of work per 10 ms of sound`];
     if (stats.dropped) bits.push(`${stats.dropped} gaps`);
     if (stats.skipped) bits.push(`${stats.skipped} jumps`);
     if (stats.latencyMs) bits.push(`${stats.latencyMs} ms behind the picture`);
