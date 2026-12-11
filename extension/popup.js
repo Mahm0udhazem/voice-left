@@ -6,7 +6,7 @@ function verdictOf(ms) {
   if (ms == null) return null;
   if (ms < 8) return ['good', 'Keeping up comfortably'];
   if (ms < 10) return ['edge', 'Just keeping up'];
-  return ['bad', 'Too slow, the sound will break up'];
+  return ['bad', 'This machine cannot keep up'];
 }
 
 function render(s) {
@@ -19,7 +19,9 @@ function render(s) {
   const verdict = $('verdict');
   const result = $('result');
   // The line that matters says what came out, not how it was done.
-  result.hidden = !on || !!st.error;
+  // When the machine cannot keep up the result line would be a lie, so it goes and the advice
+  // takes its place.
+  result.hidden = !on || !!st.error || !!(v && v[0] === 'bad');
   // If this video has been done before, say so: it is the difference between "wait again" and
   // "you already have this one".
   const cacheNote = $('cacheNote');
@@ -48,6 +50,16 @@ function render(s) {
     if (stats.skipped) bits.push(`${stats.skipped} jumps`);
     if (stats.latencyMs) bits.push(`${stats.latencyMs} ms behind the picture`);
     $('nums').textContent = bits.join(' · ');
+    // When it cannot keep up, say what that means and what he can do about it, rather than only
+    // that the numbers are bad. The sound is still the sound; it is the timing that suffers.
+    const advice = $('advice');
+    if (advice) {
+      if (v[0] === 'bad') {
+        advice.textContent = 'The sound will stutter and drift behind the picture on this machine. '
+          + 'Turning it off restores the normal sound. For a clean result, save the file and open it in the desktop app.';
+        advice.hidden = false;
+      } else { advice.hidden = true; advice.textContent = ''; }
+    }
   } else {
     verdict.dataset.state = '';
     verdict.textContent = 'Starting';
