@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" id="lang" data-lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,9 +25,6 @@
   .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
   .preview { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
              color: #ffd9a0; border: 1px solid #6b5433; background: #2a2218; padding: 3px 9px; border-radius: 999px; }
-  .lang { margin-left: auto; font-size: 13px; color: var(--dim); }
-  .lang a { color: var(--dim); text-decoration: none; }
-  .lang a[aria-current="true"] { color: var(--ink); }
   h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
   .lede { color: var(--dim); margin: 0 0 26px; max-width: 60ch; }
   h2 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; font-weight: 600; }
@@ -45,15 +42,12 @@
   footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--dim); font-size: 13px; }
   footer a { color: var(--accent); }
   [hidden] { display: none !important; }
-  html[data-lang="en"] .ar, html[data-lang="ar"] .en { display: none; }
-  .ar { direction: rtl; text-align: right; }
 </style>
 </head>
 <body>
 <main>
   <div class="topbar">
     <span class="preview">Preview</span>
-    <span class="lang"><a href="#" id="to-en" aria-current="true">English</a> · <a href="#" id="to-ar">العربية</a></span>
   </div>
 
   <section class="en">
@@ -61,56 +55,35 @@
     <p class="lede">Ten seconds of a clip with music over a voice. Press the button, and the music is taken out
       while it plays, here in your browser. Nothing is uploaded and nothing is installed.</p>
   </section>
-  <section class="ar">
-    <h1>اسمع الموسيقى وهي بتطلع.</h1>
-    <p class="lede">عشر ثواني من مقطع فيه موسيقى فوق صوت. اضغط الزرار، والموسيقى بتتشال وهي شغالة، هنا في المتصفح.
-      مفيش حاجة بتترفع ومفيش حاجة بتتسطّب.</p>
-  </section>
 
   <div class="card">
-    <h2 class="en">Before</h2><h2 class="ar">قبل</h2>
+    <h2>Before</h2>
     <canvas id="wave-before" width="1400" height="168"></canvas>
     <audio id="audio-before" controls preload="auto" src="demo/sample.wav"></audio>
   </div>
 
   <div class="card">
-    <h2 class="en">After</h2><h2 class="ar">بعد</h2>
+    <h2>After</h2>
     <canvas id="wave-after" width="1400" height="168"></canvas>
     <audio id="audio-after" controls preload="auto"></audio>
     <div class="row" style="margin-top:14px">
-      <button id="go"><span class="en">Play it with the music removed</span><span class="ar">شغّله من غير موسيقى</span></button>
+      <button id="go">Play it with the music removed</button>
       <span class="status" id="status">
-        <span class="en">This is a preview: the real thing runs on your own machine.</span>
-        <span class="ar">دي معاينة: البرنامج الحقيقي بيشتغل على جهازك.</span>
+        This is a preview: the real thing runs on your own machine.
       </span>
     </div>
   </div>
 
-  <p class="note en">First visit downloads the model and the audio engine, about 26 MB, then the browser keeps them.
+  <p class="note">First visit downloads the model and the audio engine, about 26 MB, then the browser keeps them.
     A slow machine is told so rather than left sounding broken.</p>
-  <p class="note ar">أول زيارة بتنزّل الموديل ومحرك الصوت، حوالي ٢٦ ميجا، وبعدها المتصفح بيحتفظ بيهم.
-    والجهاز البطيء بيتقاله إنه مش لاحق بدل ما الصوت يبقى وحش من غير سبب.</p>
 
   <footer>
-    <p class="en">Music: Chopin, Nocturne Op. 27 No. 1, public domain, from Wikimedia Commons.
+    <p>Music: Chopin, Nocturne Op. 27 No. 1, public domain, from Wikimedia Commons.
       Voice: LibriVox, Short Poetry Collection 245, public domain.
       Everything runs in this page, on your machine. <a href="./">The program and the extension</a>.</p>
-    <p class="ar">الموسيقى: شوبان، نكتورن رقم ٢٧، ملك عام، من ويكيميديا كومنز.
-      الصوت: LibriVox، مجموعة الشعر القصير ٢٤٥، ملك عام.
-      كل حاجة بتشتغل في الصفحة دي على جهازك. <a href="./">البرنامج والإضافة</a>.</p>
   </footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js"></script>
 <script src="demo/demo.js"></script>
-<script>
-  const html = document.getElementById('lang');
-  const setLang = (l) => {
-    html.dataset.lang = l; html.lang = l;
-    document.getElementById('to-en').setAttribute('aria-current', l === 'en');
-    document.getElementById('to-ar').setAttribute('aria-current', l === 'ar');
-  };
-  document.getElementById('to-en').onclick = (e) => { e.preventDefault(); setLang('en'); };
-  document.getElementById('to-ar').onclick = (e) => { e.preventDefault(); setLang('ar'); };
-</script>
 </body>
 </html>
