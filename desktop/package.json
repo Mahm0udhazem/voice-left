@@ -1,7 +1,7 @@
 {
   "name": "voice-left",
   "productName": "Voice Left",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "Takes the music out of the video you are watching and keeps the voices. Everything runs on your own machine.",
   "main": "main.js",
   "type": "module",
@@ -87,6 +87,7 @@
     },
     "linux": {
       "target": [
+        "deb",
         "AppImage"
       ],
       "icon": "../brand/icons/icon512.png",
@@ -102,7 +103,12 @@
     "artifactName": "voice-left-${version}-${os}-${arch}.${ext}",
     "asarUnpack": [
       "**/node_modules/onnxruntime-node/bin/**"
-    ]
+    ],
+    "deb": {
+      "maintainer": "Mahmoud Hazem",
+      "category": "AudioVideo",
+      "synopsis": "Takes the music out of a video and keeps the voices"
+    }
   },
   "author": "Mahmoud hazem"
 }
