@@ -110,5 +110,8 @@
       "synopsis": "Takes the music out of a video and keeps the voices"
     }
   },
-  "author": "Mahmoud hazem"
+  "author": {
+    "name": "Mahmoud Hazem"
+  },
+  "homepage": "https://mahm0udhazem.github.io/voice-left/"
 }
