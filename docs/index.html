@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,10 +24,6 @@
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name">Voice Left</span>
     </a>
-    <div class="langs" role="group" aria-label="Language">
-      <button class="langs__b" type="button" data-set-lang="en" lang="en">English</button>
-      <button class="langs__b" type="button" data-set-lang="ar" lang="ar">العربية</button>
-    </div>
   </div>
 </header>
 
@@ -37,18 +33,20 @@
 
   <section class="hero" id="top">
     <div class="hero__text">
-      <p class="eyebrow"><span class="dot"></span>Windows program · v0.1.16 · MIT</p>
+      <p class="eyebrow"><span class="dot"></span>Windows, macOS and Linux · v0.1.16 · MIT</p>
       <h1>Takes the music out of a video and keeps the voices.</h1>
       <p class="lede">Drop in a video you already have and it takes the music out, keeping the voices. It runs on your own machine, nothing is uploaded, and there is nothing else to install. There is a Chrome extension too, further down.</p>
 
-      <div class="cta">
-        <a class="dl" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-win-x64.exe">
+      <div class="cta" id="cta">
+        <a class="dl" id="dl-primary" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-win-x64.exe">
           <span class="dl__fill" aria-hidden="true"></span>
-          <span class="dl__label" data-dl-label>Download for Windows v0.1.16 · 153.2 MB</span>
+          <span class="dl__label" data-dl-label>Download for Windows v0.1.16 &middot; 153.2 MB</span>
           <span class="dl__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
           </span>
         </a>
+        <a class="ghost" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-linux-x86_64.AppImage" id="dl-linux">Linux AppImage &middot; 165.5 MB</a>
+        <a class="ghost" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-mac-arm64.dmg" id="dl-mac">macOS &middot; 167.2 MB</a>
         <a class="ghost" href="#install">How to install</a>
       </div>
       <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.16" target="_blank" rel="noopener">release v0.1.16</a></p>
@@ -221,195 +219,31 @@
 
 </div>
 
-<div class="page" data-for="ar" dir="rtl">
-
-  <section class="hero" id="top-ar">
-    <div class="hero__text">
-      <p class="eyebrow"><span class="dot"></span>برنامج ويندوز · نسخة 0.1.16 · MIT</p>
-      <h1>بيشيل الموسيقى من الفيديو ويسيب الأصوات.</h1>
-      <p class="lede">حط فيديو عندك أصلاً وهو بيشيل الموسيقى ويسيب الأصوات. بيشتغل على جهازك، مفيش حاجة بتترفع، ومفيش أي حاجة تانية تسطّبها. وفيه كمان إضافة كروم، تحت.</p>
-
-      <div class="cta">
-        <a class="dl" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-win-x64.exe">
-          <span class="dl__fill" aria-hidden="true"></span>
-          <span class="dl__label" data-dl-label>نزّل نسخة ويندوز 0.1.16 · 153.2 ميجا</span>
-          <span class="dl__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
-          </span>
-        </a>
-        <a class="ghost" href="#install-ar">إزاي تسطّبها</a>
-      </div>
-      <p class="src"><a href="https://github.com/Mahm0udhazem/voice-left" target="_blank" rel="noopener">الكود على جيت هاب</a> · <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.16" target="_blank" rel="noopener">الإصدار 0.1.16</a></p>
-
-      <dl class="stats">
-        <div class="stat"><dt>111 مللي ثانية</dt><dd>اللي المعالجة بتزوّده، مقاس على بايبلاين الإضافة بمقارنة خرجه بمدخله. ونفس الرقم على أي جهاز.</dd></div>
-        <div class="stat"><dt>3.7–6.8 مللي ثانية</dt><dd>تكلفة الموديل لكل 10 مللي من الصوت، على نواة واحدة وبخيط واحد. نفس الموديل في الاتنين، وبيلحق الوقت الحقيقي بالمعدل ده، والتكلفة بتتحرك مع زحمة الجهاز.</dd></div>
-        <div class="stat"><dt>صفر</dt><dd>طلبات الإضافة لأي سيرفر، ولا مرة.</dd></div>
-      </dl>
-      <p class="stats__note">المسار الكامل، من الصوت وهو داخل لحد ما يطلع من السماعات، اتقاس 249 مللي ثانية على جهاز اختبار بنواة واحدة والإضافة شغالة في كروم، المتصفح فيه مكانش قادر يلحق. يعني 111 مللي ثانية تكلفة المعالجة، مش وعد عن المسار كله.</p>
-    </div>
-
-    <div class="hero__art" aria-hidden="true">
-      <div class="mark">
-        <span class="mark__glow"></span>
-        <span class="mark__ring"></span>
-        <span class="mark__img"></span>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="demo-ar">
-    <div class="sec__head reveal">
-      <h2>دوس على الزرار</h2>
-      <p class="sub">ده نفس الزرار اللي في الإضافة، وبنفس السلوك. دوسة واحدة والموسيقى تروح، ودوسة تانية ترجع.</p>
-    </div>
-
-    <div class="demo reveal" data-demo>
-      <div class="screen">
-        <div class="screen__waves">
-          <img class="wave wave--before is-live" src="assets/wave-before.svg" alt="">
-          <img class="wave wave--after" src="assets/wave-after.svg" alt="">
-        </div>
-        <div class="screen__hud">
-          <span class="hud__state" data-state>الموسيقى شغالة</span>
-          <span class="hud__track"><span class="hud__prog" data-prog></span></span>
-          <span class="hud__time" data-time>0:00</span>
-          <button class="hud__stop" type="button" data-stop hidden>وقف</button>
-        </div>
-        <button class="vlbtn" type="button" aria-pressed="false" aria-label="شيل الموسيقى">
-          <span class="vlbtn__img vlbtn__off" aria-hidden="true"></span>
-          <span class="vlbtn__img vlbtn__on" aria-hidden="true"></span>
-        </button>
-      </div>
-      <p class="demo__hint">دوسة واحدة بتشيل الموسيقى. دوسة تانية بتسمع الأصل.</p>
-      <p class="fine">المقطع التاني هو ناتج نفس الـ worklet ونفس الموديل، اتشغّلوا على المقطع برة المتصفح. كروم بيضيف بس مرحلة الخروج بتاعته، يعني ده مش تسجيل من تاب في المتصفح.</p>
-      <audio data-aud-before src="assets/demo-before.mp3" preload="auto" loop></audio>
-      <audio data-aud-after src="assets/demo-after.mp3" preload="auto" loop></audio>
-    </div>
-  </section>
-
-  <section class="sec" id="how-ar">
-    <div class="sec__head reveal">
-      <h2>بيشتغل إزاي</h2>
-    </div>
-    <div class="cols reveal">
-      <article class="col">
-        <h3>صوت التاب</h3>
-        <p>الزرار بياخد صوت التاب اللي انت بتتفرج فيه (<code>chrome.tabCapture</code>)، ووثيقة offscreen بتخليه شغال طول ما انت قاعد.</p>
-      </article>
-      <article class="col">
-        <h3>الموديل، على جهازك</h3>
-        <p>الـ AudioWorklet بيشغّل Bluestein STFT، وموديل DPDFNet2 على 48 كيلوهرتز عن طريق ONNX Runtime Web، وبيرجّع الصوت للـ audio graph. وفيه jitter buffer ست فريمات عشان الفريم البطيء ما يبقاش طقة في ودنك.</p>
-      </article>
-      <article class="col">
-        <h3>الأصوات بترجع</h3>
-        <p>اللي بيوصلك في السماعة هو الصوت البشري. الموسيقى راحت، وأي حاجة مش صوت بشري راحت معاها.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="sec" id="install-ar">
-    <div class="sec__head reveal">
-      <h2>التسطيب</h2>
-      <p class="sub">فيه طريقتين تستخدمه بيهم. الاتنين بيشتغلوا على جهازك.</p>
-    </div>
-
-    <div class="path reveal">
-      <h3 class="path__title">برنامج ويندوز</h3>
-      <p class="path__sub">بيشتغل على فيديو عندك أصلاً، ومش فارق معاه إيه المتصفح اللي بتستخدمه.</p>
-      <p class="path__cta"><a class="dl dl--small" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-win-x64.exe">نزّل نسخة ويندوز 0.1.16 &middot; 153.2 ميجا</a></p>
-      <ol class="steps">
-        <li><span>شغّل المثبّت اللي نزّلته.</span></li>
-        <li><span>ويندوز هيقول إن الناشر مش معروف، لأن النسخة دي مش موقّعة. اختار <b>More info</b> وبعدها <b>Run anyway</b>.</span></li>
-        <li><span>حط فيديو ودوس على الزرار. الموسيقى تروح والأصوات تفضل.</span></li>
-      </ol>
-    </div>
-
-    <div class="path reveal">
-      <h3 class="path__title">إضافة كروم</h3>
-      <p class="path__sub">بتشتغل على التاب اللي بتتفرج عليه. كروم بس، لحد دلوقتي.</p>
-      <p class="path__cta"><a class="dl dl--small" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-v0.1.16.zip" download target="_blank" rel="noopener">نزّل ملف الإضافة &middot; 13.5 ميجا</a></p>
-      <ol class="steps">
-        <li><span>خد ملف الزيب من الزرار اللي فوق.</span></li>
-        <li><span>فك الزيب في مكان هتحتفظ بيه. هتلاقي فولدر فيه <code>manifest.json</code>. سيب الفولدر في مكانه: كروم بيحمّل الإضافة منه، ولو مسحته الإضافة بتروح.</span></li>
-        <li><span>افتح <code>chrome://extensions</code>.</span></li>
-        <li><span>شغّل <b>Developer mode</b>، فوق على اليمين.</span></li>
-        <li><span>دوس <b>Load unpacked</b> واختار الفولدر ده.</span></li>
-        <li><span>افتح فيديو ودوس على زرار Voice Left في الشريط. الموسيقى تروح والأصوات تفضل. دوس تاني تقفلها.</span></li>
-      </ol>
-      <p class="note">ثبّت الإضافة على الشريط الأول لو مش شايف الزرار.</p>
-      <figure class="mock reveal">
-      <div class="mock__bar">
-        <span class="mock__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="mock__url">chrome://extensions</span>
-        <span class="brand__mark mock__ext" aria-hidden="true"></span>
-      </div>
-      <div class="mock__body">
-        <div class="mock__row">
-          <span class="mock__label">Developer mode</span>
-          <span class="mock__toggle" aria-hidden="true"><i></i></span>
-        </div>
-        <div class="mock__row">
-          <span class="mock__label">Load unpacked</span>
-          <span class="mock__pick">وبعدها اختار الفولدر</span>
-        </div>
-      </div>
-      <figcaption class="mock__cap">دوسة على التوجل ودوسة على Load unpacked واختار الفولدر اللي فكيته. بعدها علامة Voice Left بتظهر في الشريط جنب شريط العنوان.</figcaption>
-    </figure>
-    </div>
-  </section>
-
-  <section class="sec" id="limits-ar">
-    <div class="sec__head reveal">
-      <h2>اللي مش بيعمله</h2>
-      <p class="sub">اللستة الصريحة، عشان تقراها هنا أحسن ما تكتشفها بعدين.</p>
-    </div>
-    <ul class="limits reveal">
-      <li><h3>الإضافة كروم بس لحد دلوقتي</h3><p>برنامج ويندوز مش فارق معاه المتصفح، لأنه بيشتغل على الملف. الإضافة بس هي اللي اتجربت في كروم. إيدج وبرايف وأوبرا وVivaldi نفس المحرك ونفس واجهات الإضافات، بس النسخة دي ما اتجربتش فيهم. لو واحد فيهم رفضها، ده يستاهل issue.</p></li>
-      <li><h3>مفيش إضافة لفايرفوكس أو سفاري</h3><p>الاتنين مش بيدّوا للإضافة صوت التاب، فالإضافة مستحيلة هناك. وده مش بيأثر على برنامج ويندوز، لأنه بيشتغل على الملف.</p></li>
-      <li><h3>بيشيل أي حاجة مش صوت بشري</h3><p>الموسيقى بتروح، بس كمان التصفيق والانفجارات وهدوء الغرفة والمؤثرات. هو معمول للكلام: مقابلات، محاضرات، فلوجز، رياكشن، بث.</p></li>
-      <li><h3>حوالي عُشر ثانية معالجة</h3><p>الموديل لازم يسمع شوية من الصوت قبل ما يقرر إيه الكلام، فاللي بيطلعه بيكون متأخر شوية عن الصورة. الفرق ده هو الـ 111 مللي بتاعة المعالجة اللي فوق، والمسار الكامل اتقاس 249 مللي ثانية على جهاز النواة الواحدة.</p></li>
-      <li><h3>مشروع لسه صغير</h3><p>ده إصدار بدري، ومفيش لستة على متجر الإضافات، فالتسطيب بالإيد، ومحدش جرّبه على جهازك.</p></li>
-    </ul>
-  </section>
-
-  <section class="sec" id="take-part-ar">
-    <div class="sec__head reveal">
-      <h2>شارك</h2>
-      <p class="sub">ده مشروع صغير. شخص واحد كتب معظمه، ولسه بدري، ففيه حاجات كتير ما اتجربتش. لو عايز تساعد، ده اللي بيفرق فعلاً:</p>
-    </div>
-    <ul class="limits reveal">
-      <li><h3>جرّبه على جهازك</h3><p>قول المتصفح، والفيديو، والصوت طلع سليم ولا اتقطع. ده الحاجة الوحيدة اللي مش قادرين نعملها من هنا.</p></li>
-      <li><h3>كسّره</h3><p>فيديو الأصوات فيه بتتأذى، ملف مش بيفتح، متصفح بيرفض الإضافة.</p></li>
-      <li><h3>ناحية الصوت</h3><p>الموديل مش بتاعنا (DPDFNet2 من CEVA، رخصة Apache-2.0). تأخير أقل، ترددات تانية، بَفَر أحسن: كله مفتوح.</p></li>
-      <li><h3>العربي</h3><p>لو جملة هنا بتبان مترجمة، قول وهتتصلح.</p></li>
-      <li><h3>الموقع</h3><p>موجود في الريبو مع باقي الحاجة، في <code>docs/</code>.</p></li>
-    </ul>
-    <p class="call reveal">افتح <a href="https://github.com/Mahm0udhazem/voice-left/issues" target="_blank" rel="noopener">issue</a>، أو ابعت <a href="https://github.com/Mahm0udhazem/voice-left/pulls" target="_blank" rel="noopener">pull request</a>. مفيش CLA ولا حاجة تتوقعها.</p>
-  </section>
-
-  <footer class="foot">
-    <div class="foot__in">
-      <div class="foot__brand">
-        <span class="foot__mark" aria-hidden="true"></span>
-        <div>
-          <strong>Voice Left</strong>
-          <span>عمله محمود حازم</span>
-        </div>
-      </div>
-      <nav class="foot__links">
-        <a href="https://github.com/Mahm0udhazem/voice-left" target="_blank" rel="noopener">جيت هاب</a>
-        <a href="https://github.com/Mahm0udhazem/voice-left/releases/tag/v0.1.16" target="_blank" rel="noopener">الإصدار</a>
-        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/MODEL.md" target="_blank" rel="noopener">الموديل</a>
-        <a href="https://github.com/Mahm0udhazem/voice-left/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">الرخص</a>
-      </nav>
-      <p class="foot__fine">كودنا MIT. الموديل Apache-2.0، من DPDFNet بتاع CEVA، من غير تعديل. مفيش تحليلات ولا كوكيز ولا تتبع في الصفحة دي.</p>
-    </div>
-  </footer>
-
-</div>
 </main>
 
 <script src="script.js?v=5"></script>
+<script>
+  // Put the build for the machine they are on first. Nothing is hidden: every platform stays one
+  // click away, the detected one just leads.
+  (function () {
+    var ua = navigator.userAgent || '';
+    var plat = navigator.platform || '';
+    var mac = /Mac/i.test(plat) || /Mac OS X/i.test(ua);
+    var linux = /Linux/i.test(plat) || /Linux/i.test(ua);
+    var primary = document.getElementById('dl-primary');
+    var label = primary && primary.querySelector('[data-dl-label]');
+    if (!primary || !label) return;
+    if (linux && !/Android/i.test(ua)) {
+      primary.href = 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-linux-x86_64.AppImage';
+      label.textContent = 'Download for Linux v0.1.16 \u00b7 165.5 MB';
+    } else if (mac) {
+      var arm = /ARM64|aarch64/i.test(ua);
+      primary.href = arm
+        ? 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-mac-arm64.dmg'
+        : 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-mac-x64.dmg';
+      label.textContent = 'Download for macOS v0.1.16 \u00b7 ' + (arm ? '167.2' : '171.7') + ' MB';
+    }
+  })();
+</script>
 </body>
 </html>
