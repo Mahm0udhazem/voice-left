@@ -1,5 +1,8 @@
-// The saved-results store, shared with the offscreen page: same origin, same database.
-try { importScripts('cache.js'); } catch (e) { console.log('cache not available:', e && e.message); }
+// The saved-results store, shared with the offscreen page: same origin, same database. The
+// manifest declares this service worker as a module, so importScripts is not available here; a
+// plain import of a file with no exports loads it and it hangs VLCache on the global, exactly as
+// it does when the offscreen page loads it as an ordinary script.
+import './cache.js';
 
 // MV3 service worker. One click = one tab capture, Chrome 116+ pattern:
 // getMediaStreamId() in the worker, consume the id in an offscreen document.
