@@ -46,7 +46,7 @@
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
           </span>
         </a>
-        <a class="ghost" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.17/voice-left-0.1.17-linux-x86_64.AppImage" id="dl-linux">Linux AppImage &middot; 173.5 MB</a>
+        <a class="ghost" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.17/voice-left-0.1.17-linux-x86_64.AppImage" id="dl-linux">AppImage (portable) &middot; 173.5 MB</a>
         <a class="ghost" href="https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.17/voice-left-0.1.17-mac-arm64.dmg" id="dl-mac">macOS &middot; 175.4 MB</a>
         <a class="ghost" href="#install">How to install</a>
       </div>
@@ -244,9 +244,8 @@
     // the button that leads is not repeated as a secondary link
     var hide = function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; };
     if (linux && !/Android/i.test(ua)) {
-      primary.href = 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.17/voice-left-0.1.17-linux-x86_64.AppImage';
-      label.textContent = 'Download for Linux v0.1.17 \u00b7 173.5 MB';
-      hide('dl-linux');
+      primary.href = 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.17/voice-left-0.1.17-linux-amd64.deb';
+      label.textContent = 'Download for Linux v0.1.17 \u00b7 117.5 MB';
     } else if (mac) {
       var arm = /ARM64|aarch64/i.test(ua);
       primary.href = arm
