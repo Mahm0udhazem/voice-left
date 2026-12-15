@@ -52,9 +52,7 @@ async function play() {
   status.className = 'status';
   try {
     if (!sess) {
-      status.textContent = $('lang').dataset.lang === 'ar'
-        ? 'بننزّل الموديل، حوالي ٢٦ ميجا مرة واحدة وبعدها بيتخزن...'
-        : 'Loading the model, about 26 MB once, then it is cached...';
+      status.textContent = 'Loading the model, about 26 MB once, then it is cached...';
       await bootModel(status);
     }
     const buf = await (await fetch('demo/sample.wav')).arrayBuffer();
@@ -78,9 +76,7 @@ async function play() {
       if (d && d.re) { queue.push(d); pump(node, stats).catch(() => {}); }
     };
 
-    status.textContent = $('lang').dataset.lang === 'ar'
-      ? 'شغّال. الموسيقى بتطلع وهي بتشتغل.'
-      : 'Playing. The music is coming out as it plays.';
+    status.textContent = 'Playing. The music is coming out as it plays.';
     rec.start();
     src.start();
     await new Promise((r) => setTimeout(r, (decoded.duration + 1.5) * 1000));
@@ -93,12 +89,9 @@ async function play() {
     const p95 = s.length ? s[Math.floor(s.length * 0.95)] : 0;
     const slow = p95 > 9.5;
     status.className = 'status ' + (slow ? 'slow' : 'good');
-    const ar = $('lang').dataset.lang === 'ar';
     status.textContent = slow
-      ? (ar ? `الجهاز ده مش لاحق: ${p95.toFixed(1)} مللي شغل لكل ١٠ مللي صوت، فالنتيجة هتقطّع. البرنامج بيقول كده بدل ما يدّعي غير كده.`
-            : `This machine could not keep up: ${p95.toFixed(1)} ms of work for every 10 ms of sound, so the result will stutter. The program says so rather than pretending.`)
-      : (ar ? `خلص: ${p95.toFixed(1)} مللي شغل لكل ١٠ مللي صوت. شغّل الاتنين وقارن.`
-            : `Done: ${p95.toFixed(1)} ms of work for every 10 ms of sound. Play both and compare.`);
+      ? `This machine could not keep up: ${p95.toFixed(1)} ms of work for every 10 ms of sound, so the result will stutter. The program says so rather than pretending.`
+      : `Done: ${p95.toFixed(1)} ms of work for every 10 ms of sound. Play both and compare.`;
     await ac.close();
   } catch (e) {
     status.className = 'status slow';
