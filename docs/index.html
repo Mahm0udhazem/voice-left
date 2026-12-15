@@ -240,15 +240,19 @@
     var primary = document.getElementById('dl-primary');
     var label = primary && primary.querySelector('[data-dl-label]');
     if (!primary || !label) return;
+    // the button that leads is not repeated as a secondary link
+    var hide = function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; };
     if (linux && !/Android/i.test(ua)) {
       primary.href = 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-linux-x86_64.AppImage';
       label.textContent = 'Download for Linux v0.1.16 \u00b7 165.5 MB';
+      hide('dl-linux');
     } else if (mac) {
       var arm = /ARM64|aarch64/i.test(ua);
       primary.href = arm
         ? 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-mac-arm64.dmg'
         : 'https://github.com/Mahm0udhazem/voice-left/releases/download/v0.1.16/voice-left-0.1.16-mac-x64.dmg';
       label.textContent = 'Download for macOS v0.1.16 \u00b7 ' + (arm ? '167.2' : '171.7') + ' MB';
+      hide('dl-mac');
     }
   })();
 </script>
